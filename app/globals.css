@@ -20,6 +20,9 @@
   --color-bad: #d2646e;
   --color-warn: #c9a14a;
   --color-send-idle: color-mix(in srgb, var(--color-fg) 24%, var(--color-canvas));
+  --composer-fill-top: #191a1b;
+  --composer-fill-bottom: #151617;
+  --composer-border: #f0e6d0;
   --radius-dock: 1.5rem;
   --radius-card: 1rem;
 }
@@ -107,14 +110,18 @@ textarea[aria-label="Message UltraPal"]:focus-visible { outline: none; }
    top chains comes from a 9-slice of input-frame.webp (cuts measured in source px:
    caps ~180 wide, top caps+chains ~195, bottom caps ~130). */
 .bone-frame {
+  /* The border-width reserves the composer shape; the border-image supplies
+     caps, top chains and the straight lines (edge strips are transparent after
+     the interior cut, so the charcoal gradient shows around the caps). */
   border-style: solid;
-  border-width: 40px 36px 28px 36px;
+  border-color: transparent;
+  border-width: 46px 40px 30px 40px;
   border-image-source: url("/bg/input-frame.webp");
-  border-image-slice: 195 180 130 180 fill;
-  border-image-width: 40px 36px 28px 36px;
+  border-image-slice: 195 180 130 180;
+  border-image-width: 46px 40px 30px 40px;
   border-image-repeat: stretch;
-  background-color: transparent;
-  border-radius: 18px;
+  background: linear-gradient(180deg, var(--composer-fill-top), var(--composer-fill-bottom)) border-box;
+  border-radius: 14px;
 }
 .bone-frame.drag-on { box-shadow: 0 0 0 2px var(--color-accent), 0 8px 32px rgba(0, 0, 0, 0.35); }
 

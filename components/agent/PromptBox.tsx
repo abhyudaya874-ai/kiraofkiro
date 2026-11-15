@@ -77,7 +77,7 @@ export function PromptBox({ variant, placeholder, boxRef }: { variant: "hero" | 
       onDrop={(e) => { setDrag(false); if (e.dataTransfer.files.length) { e.preventDefault(); take(e.dataTransfer.files); } }}
       className="w-full"
     >
-      <div className={`bone-frame shadow-[0_8px_32px_rgba(0,0,0,0.35)] transition-shadow ${drag ? "drag-on" : ""} ${hero ? "px-4 py-1" : "px-2.5 py-0.5"}`}>
+      <div className={`bone-frame transition-shadow ${drag ? "drag-on" : ""} ${hero ? "px-4 py-1" : "px-2.5 py-0.5"}`}>
         {contest && hero && <p className="px-1.5 pb-1 text-[12.5px] text-fg-dim" data-testid="mode-blurb">{MODE_INFO[mode.kind].blurb}.</p>}
         <div className="snap-grow" data-open={hasStrip}>
           <div>
@@ -113,7 +113,7 @@ export function PromptBox({ variant, placeholder, boxRef }: { variant: "hero" | 
           placeholder={placeholder && !contest && !handoff ? placeholder : placeholderFor(mode.kind, busy, !!handoff)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); go(); } }}
           onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); take(e.clipboardData.files); } }}
-          className={`block w-full resize-none bg-transparent px-1.5 py-1 text-fg outline-none placeholder:text-fg-dim ${hero ? "min-h-[4.5rem] text-[16px]" : "min-h-12 text-[14px]"}`}
+          className={`block w-full resize-none bg-transparent px-1.5 py-1 text-fg outline-none placeholder:text-fg-muted ${hero ? "min-h-[4.5rem] text-[16px]" : "min-h-12 text-[14px]"}`}
         />
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
           <input ref={file} type="file" accept={ACCEPT} multiple hidden onChange={(e) => { take(e.target.files); e.target.value = ""; }} data-testid="image-input" />
