@@ -50,7 +50,7 @@ export function SortGroupMenu({ prefs, onChange }: { prefs: HistoryPrefs; onChan
 export function KindChips({ kinds, counts, onToggle, onClear }: { kinds: readonly HKind[]; counts: Record<HKind, number>; onToggle: (k: HKind) => void; onClear: () => void }) {
   const present = HKINDS.filter((k) => counts[k] > 0 || kinds.includes(k));
   if (present.length < 2 && kinds.length === 0) return null; // one kind is no choice
-  const chip = (on: boolean) => `press h-6 shrink-0 rounded-full border px-2.5 text-[12px] ${on ? "border-fg bg-fg text-canvas" : "border-line text-fg-muted hover:bg-surface-2 hover:text-fg"}`;
+  const chip = (on: boolean) => `press h-6 shrink-0 rounded-full border px-2.5 text-[12px] ${on ? "border-blood bg-blood text-fg" : "border-line text-fg-muted hover:bg-surface-2 hover:text-fg"}`;
   return (
     <div role="group" aria-label="Show" className="flex flex-wrap gap-1 px-3 pb-1 pt-1.5" data-testid="kind-chips">
       <button type="button" onClick={onClear} aria-pressed={kinds.length === 0} className={chip(kinds.length === 0)}>All</button>

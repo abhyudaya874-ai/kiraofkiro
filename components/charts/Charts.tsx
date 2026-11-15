@@ -2,10 +2,10 @@ import { Fragment } from "react";
 import { arcPath, compact, donutArcs, heat, niceTicks, pointsAttr, radarShape, scale, timeTicks, waterfall, type Candle } from "./geometry";
 
 /** Series colours: readable on the dark theme and distinguishable without relying on red versus green alone. */
-export const SERIES = ["#4e99a3", "#c9a14a", "#d2646e", "#8f7fe0", "#519b53", "#6fb5e8"] as const;
-const AXIS = "#6f7277";
-const GRID = "#282b2f";
-const TEXT = "#979aa0";
+export const SERIES = ["#c9bda3", "#c9a14a", "#d2646e", "#8f7fe0", "#519b53", "#6fb5e8"] as const;
+const AXIS = "#8b857a";
+const GRID = "#34302a";
+const TEXT = "#a29b8d";
 const UP = "#519b53";
 const DOWN = "#d2646e";
 
@@ -159,7 +159,7 @@ export function DonutChart({ slices, center, size = 168 }: { slices: { label: st
     <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
       <svg viewBox={`0 0 ${size} ${size}`} className="w-[168px] shrink-0" role="img" aria-label="Donut chart">
         {arcs.map((a, i) => a.share > 0 && <path key={slices[i].label} d={arcPath(c, c, c * 0.62, c - 3, a.a0, a.a1)} fill={slices[i].color ?? SERIES[i % SERIES.length]} className="transition-opacity hover:opacity-80"><title>{`${slices[i].label}: ${slices[i].value} (${Math.round(a.share * 100)}%)`}</title></path>)}
-        {center && <><text x={c} y={c + 2} textAnchor="middle" fontSize={22} fontWeight={600} fill="#dbdee3">{center.big}</text>{center.small && <text x={c} y={c + 18} textAnchor="middle" fontSize={10.5} fill={AXIS}>{center.small}</text>}</>}
+        {center && <><text x={c} y={c + 2} textAnchor="middle" fontSize={22} fontWeight={600} fill="#d9ceba">{center.big}</text>{center.small && <text x={c} y={c + 18} textAnchor="middle" fontSize={10.5} fill={AXIS}>{center.small}</text>}</>}
       </svg>
       <ul className="space-y-1">
         {slices.map((s, i) => <li key={s.label} className="flex items-center gap-2 text-[12.5px] text-fg-muted"><span className="size-2.5 rounded-sm" style={{ background: s.color ?? SERIES[i % SERIES.length] }} />{s.label}<span className="ml-auto pl-4 tabular-nums text-fg-dim">{s.value}</span></li>)}
@@ -206,7 +206,7 @@ export function BoxPlot({ groups, format = compact, height = 220 }: { groups: { 
             <line x1={x - bw / 4} x2={x + bw / 4} y1={y(g.max)} y2={y(g.max)} stroke={col} strokeWidth={1.5} />
             <line x1={x - bw / 4} x2={x + bw / 4} y1={y(g.min)} y2={y(g.min)} stroke={col} strokeWidth={1.5} />
             <rect x={x - bw / 2} y={y(g.q3)} width={bw} height={Math.max(1.5, y(g.q1) - y(g.q3))} rx={3} fill={col} fillOpacity={0.22} stroke={col} strokeWidth={1.5} />
-            <line x1={x - bw / 2} x2={x + bw / 2} y1={y(g.median)} y2={y(g.median)} stroke="#dbdee3" strokeWidth={2} />
+            <line x1={x - bw / 2} x2={x + bw / 2} y1={y(g.median)} y2={y(g.median)} stroke="#d9ceba" strokeWidth={2} />
             <text x={x} y={height - 8} textAnchor="middle" fontSize={10} fill={AXIS}>{g.label.length > 12 ? `${g.label.slice(0, 11)}…` : g.label}</text>
             <title>{`${g.label}\nmin ${format(g.min)} · q1 ${format(g.q1)} · median ${format(g.median)}\nq3 ${format(g.q3)} · max ${format(g.max)}`}</title>
           </g>
@@ -238,8 +238,8 @@ export function SwimlaneTimeline({ lanes, from, to, now }: { lanes: Lane[]; from
         const y = 22 + i * rowH;
         return (
           <g key={`${l.label}-${i}`}>
-            {i % 2 === 0 && <rect x={0} y={y} width={W} height={rowH} fill="rgba(255,255,255,0.025)" />}
-            <text x={8} y={y + rowH / 2 - (l.sub ? 1 : -3.5)} fontSize={11.5} fill="#dbdee3">{l.label.length > 18 ? `${l.label.slice(0, 17)}…` : l.label}</text>
+            {i % 2 === 0 && <rect x={0} y={y} width={W} height={rowH} fill="rgba(217,206,186,0.025)" />}
+            <text x={8} y={y + rowH / 2 - (l.sub ? 1 : -3.5)} fontSize={11.5} fill="#d9ceba">{l.label.length > 18 ? `${l.label.slice(0, 17)}…` : l.label}</text>
             {l.sub && <text x={8} y={y + rowH / 2 + 11} fontSize={9.5} fill={AXIS}>{l.sub.length > 22 ? `${l.sub.slice(0, 21)}…` : l.sub}</text>}
             {l.items.filter((it) => it.start >= from && it.start <= to).map((it, k) => {
               const a = x(it.start);
@@ -250,7 +250,7 @@ export function SwimlaneTimeline({ lanes, from, to, now }: { lanes: Lane[]; from
           </g>
         );
       })}
-      {now >= from && now <= to && <g><line x1={x(now)} x2={x(now)} y1={16} y2={H - 4} stroke="#4e99a3" strokeWidth={1.5} /><text x={x(now)} y={H - 0} textAnchor="middle" fontSize={9} fill="#4e99a3">now</text></g>}
+      {now >= from && now <= to && <g><line x1={x(now)} x2={x(now)} y1={16} y2={H - 4} stroke="#c9bda3" strokeWidth={1.5} /><text x={x(now)} y={H - 0} textAnchor="middle" fontSize={9} fill="#c9bda3">now</text></g>}
     </svg>
   );
 }

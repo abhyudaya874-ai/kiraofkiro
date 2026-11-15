@@ -86,7 +86,7 @@ export function donutArcs(values: readonly number[]): { a0: number; a1: number; 
 
 /** Colour for a 0..1 heat value: dark teal through teal to a warm highlight. `null` (no data) is a faint cell. */
 export function heat(t: number | null): string {
-  if (t === null || !Number.isFinite(t)) return "rgba(255,255,255,0.04)";
+  if (t === null || !Number.isFinite(t)) return "rgba(217,206,186,0.04)";
   const x = Math.min(1, Math.max(0, t));
   const stops: [number, [number, number, number]][] = [[0, [30, 44, 49]], [0.5, [60, 124, 134]], [1, [226, 214, 140]]];
   const i = x <= 0.5 ? 0 : 1;

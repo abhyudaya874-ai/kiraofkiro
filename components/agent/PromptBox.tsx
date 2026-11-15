@@ -77,7 +77,7 @@ export function PromptBox({ variant, placeholder, boxRef }: { variant: "hero" | 
       onDrop={(e) => { setDrag(false); if (e.dataTransfer.files.length) { e.preventDefault(); take(e.dataTransfer.files); } }}
       className="w-full"
     >
-      <div className={`rounded-dock border bg-dock shadow-[0_8px_32px_rgba(0,0,0,0.35)] transition-colors ${drag ? "border-accent" : "border-dock-line"} ${hero ? "p-4" : "p-2.5"}`}>
+      <div className={`bone-frame shadow-[0_8px_32px_rgba(0,0,0,0.35)] transition-shadow ${drag ? "drag-on" : ""} ${hero ? "px-4 py-1" : "px-2.5 py-0.5"}`}>
         {contest && hero && <p className="px-1.5 pb-1 text-[12.5px] text-fg-dim" data-testid="mode-blurb">{MODE_INFO[mode.kind].blurb}.</p>}
         <div className="snap-grow" data-open={hasStrip}>
           <div>
@@ -85,7 +85,7 @@ export function PromptBox({ variant, placeholder, boxRef }: { variant: "hero" | 
               {images.map((im) => (
                 <li key={im.id} className="chip-in group relative size-16 overflow-hidden rounded-xl border border-line bg-canvas" data-testid="image-attachment">
                   <img src={im.url} alt={im.name} className="size-full object-cover" />
-                  <button type="button" onClick={() => removeImage(im.id)} aria-label={`Remove ${im.name}`} className="press absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-black/70 text-white opacity-90 hover:bg-black"><IconX className="size-3" /></button>
+                  <button type="button" onClick={() => removeImage(im.id)} aria-label={`Remove ${im.name}`} className="press absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-black/70 text-fg opacity-90 hover:bg-black"><IconX className="size-3" /></button>
                 </li>
               ))}
               {drafts.map((d) => (
@@ -128,7 +128,7 @@ export function PromptBox({ variant, placeholder, boxRef }: { variant: "hero" | 
           {busy ? (
             <button type="button" onClick={stop} aria-label="Stop" className="press grid size-9 place-items-center rounded-full bg-surface-2 text-fg hover:bg-line"><IconStop className="size-4" /></button>
           ) : (
-            <button type="submit" disabled={!canSend(text, contest ? 0 : images.length, drafts.length)} aria-label="Send" title={drafts.length ? "Preparing pictures…" : needsPlan ? "Review the scenarios, then start" : undefined} className="press grid size-9 place-items-center rounded-full bg-fg text-canvas transition-colors hover:bg-white disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted"><IconArrowUp className="size-[18px]" /></button>
+            <button type="submit" disabled={!canSend(text, contest ? 0 : images.length, drafts.length)} aria-label="Send" title={drafts.length ? "Preparing pictures…" : needsPlan ? "Review the scenarios, then start" : undefined} className="press grid size-9 place-items-center rounded-full bg-fg text-canvas transition-colors hover:bg-fg-strong disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted"><IconArrowUp className="size-[18px]" /></button>
           )}
         </div>
       </div>

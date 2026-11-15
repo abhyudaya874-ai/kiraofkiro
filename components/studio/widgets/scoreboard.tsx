@@ -32,7 +32,7 @@ export function Scoreboard({ dataMapping, widgetApi }: AgWidgetParams<Data>) {
   return (
     <ul className="h-full space-y-1 overflow-auto p-2 text-sm">
       {rows.map((r, i) => (
-        <li key={`${r.payer}-${i}`} className="flex items-center justify-between rounded bg-white/5 px-2 py-1">
+        <li key={`${r.payer}-${i}`} className="flex items-center justify-between rounded bg-fg/5 px-2 py-1">
           <span>{r.payer}</span>
           <span>{FACE[r.kind] ?? "⚪"} {r.kind === "met" ? "on track" : r.kind === "unmet" ? "missed it" : "waiting"}</span>
         </li>

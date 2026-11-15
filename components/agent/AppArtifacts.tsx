@@ -207,7 +207,7 @@ export function TimelineArtifact() {
           <button type="button" className={BTN} disabled={busy} onClick={() => void send("Open the timeline artifact and summarise what ran, what failed and what is coming next.")}>Ask UltraPal</button>
         </span>
       </div>
-      <ChartCard title="Schedule" note="filled = ran, outline = planned, dots = events" legend={[{ label: "ok", color: "#519b53" }, { label: "failed", color: "#d2646e" }, { label: "warning", color: "#c9a14a" }, { label: "event", color: "#4e99a3" }]}>
+      <ChartCard title="Schedule" note="filled = ran, outline = planned, dots = events" legend={[{ label: "ok", color: "#519b53" }, { label: "failed", color: "#d2646e" }, { label: "warning", color: "#c9a14a" }, { label: "event", color: "#c9bda3" }]}>
         <SwimlaneTimeline lanes={lanes} from={from} to={to} now={now} />
       </ChartCard>
       <section className="rounded-card border border-line bg-surface p-4" aria-label="Up next">

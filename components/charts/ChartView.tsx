@@ -9,16 +9,16 @@ import { resolveSpec, type ChartSpec } from "@/lib/charts/spec";
 import { BoxPlot, CandlestickChart, Heatmap, SERIES, WaterfallChart } from "./Charts";
 import { compact } from "./geometry";
 
-const AXIS = { stroke: "#6f7277", fontSize: 11 };
-const GRID = "#282b2f";
+const AXIS = { stroke: "#8b857a", fontSize: 11 };
+const GRID = "#34302a";
 const TIP = {
-  contentStyle: { background: "#1b1d21", border: "1px solid #282b2f", borderRadius: 10, fontSize: 12, color: "#dbdee3" },
-  labelStyle: { color: "#979aa0" },
-  itemStyle: { color: "#dbdee3" },
-  cursor: { fill: "rgba(255,255,255,0.04)", stroke: "#3a3f45" },
+  contentStyle: { background: "#1b1d21", border: "1px solid #34302a", borderRadius: 10, fontSize: 12, color: "#d9ceba" },
+  labelStyle: { color: "#a29b8d" },
+  itemStyle: { color: "#d9ceba" },
+  cursor: { fill: "rgba(217,206,186,0.04)", stroke: "#34302a" },
 } as const;
 const fmt = (v: unknown): string => (typeof v === "number" ? compact(v) : String(v ?? ""));
-const legend = <Legend wrapperStyle={{ fontSize: 12, color: "#979aa0" }} iconType="circle" iconSize={8} />;
+const legend = <Legend wrapperStyle={{ fontSize: 12, color: "#a29b8d" }} iconType="circle" iconSize={8} />;
 const color = (i: number) => SERIES[i % SERIES.length];
 
 /** Treemap cell: a rounded rectangle with its name and value when there is room. */
@@ -30,8 +30,8 @@ function TreeCell(p: { x?: number; y?: number; width?: number; height?: number; 
       <rect x={x + 1} y={y + 1} width={Math.max(0, width - 2)} height={Math.max(0, height - 2)} rx={6} fill={color(index)} fillOpacity={0.78} stroke="#15171b" strokeWidth={1} />
       {width > 64 && height > 34 && (
         <>
-          <text x={x + 8} y={y + 18} fontSize={12} fill="#fff" fontWeight={600}>{name.length > Math.floor(width / 7.5) ? `${name.slice(0, Math.max(1, Math.floor(width / 7.5) - 1))}…` : name}</text>
-          <text x={x + 8} y={y + 33} fontSize={11} fill="rgba(255,255,255,0.8)">{compact(value)}</text>
+          <text x={x + 8} y={y + 18} fontSize={12} fill="#d9ceba" fontWeight={600}>{name.length > Math.floor(width / 7.5) ? `${name.slice(0, Math.max(1, Math.floor(width / 7.5) - 1))}…` : name}</text>
+          <text x={x + 8} y={y + 33} fontSize={11} fill="rgba(217,206,186,0.8)">{compact(value)}</text>
         </>
       )}
     </g>
@@ -61,7 +61,7 @@ function Body({ spec, height }: { spec: ChartSpec; height: number }) {
                 <Tooltip {...TIP} formatter={fmt} />
                 {ys.length > 1 && legend}
                 {ys.map((k, i) => <Line key={k} type="monotone" dataKey={k} stroke={color(i)} strokeWidth={2} dot={rows.length <= 30} activeDot={{ r: 4 }} connectNulls={false} isAnimationActive animationDuration={600} />)}
-                {rows.length > 60 && <Brush dataKey="x" height={20} stroke="#3a3f45" fill="#1b1d21" travellerWidth={8} />}
+                {rows.length > 60 && <Brush dataKey="x" height={20} stroke="#34302a" fill="#1b1d21" travellerWidth={8} />}
               </LineChart>
             );
           case "area": case "stacked-area": case "percent-area":
@@ -74,7 +74,7 @@ function Body({ spec, height }: { spec: ChartSpec; height: number }) {
                 <Tooltip {...TIP} formatter={fmt} />
                 {ys.length > 1 && legend}
                 {ys.map((k, i) => <Area key={k} type="monotone" dataKey={k} stroke={color(i)} strokeWidth={2} fill={`url(#g-${i})`} stackId={t === "area" ? undefined : "s"} connectNulls={false} animationDuration={600} />)}
-                {rows.length > 60 && <Brush dataKey="x" height={20} stroke="#3a3f45" fill="#1b1d21" travellerWidth={8} />}
+                {rows.length > 60 && <Brush dataKey="x" height={20} stroke="#34302a" fill="#1b1d21" travellerWidth={8} />}
               </AreaChart>
             );
           case "bar": case "stacked-bar":
@@ -86,7 +86,7 @@ function Body({ spec, height }: { spec: ChartSpec; height: number }) {
                 <Tooltip {...TIP} formatter={fmt} />
                 {ys.length > 1 && legend}
                 {ys.map((k, i) => <Bar key={k} dataKey={k} fill={color(i)} stackId={t === "stacked-bar" ? "s" : undefined} radius={t === "stacked-bar" ? 0 : [4, 4, 0, 0]} animationDuration={600} />)}
-                {rows.length > 40 && <Brush dataKey="x" height={20} stroke="#3a3f45" fill="#1b1d21" travellerWidth={8} />}
+                {rows.length > 40 && <Brush dataKey="x" height={20} stroke="#34302a" fill="#1b1d21" travellerWidth={8} />}
               </BarChart>
             );
           case "horizontal-bar":
@@ -124,7 +124,7 @@ function Body({ spec, height }: { spec: ChartSpec; height: number }) {
                 <XAxis type="number" dataKey="x" name={spec.x} {...AXIS} tickLine={false} tickFormatter={fmt} />
                 <YAxis type="number" dataKey="y" name={ys[0]} {...AXIS} tickLine={false} axisLine={false} tickFormatter={fmt} width={44} />
                 {t === "bubble" && <ZAxis type="number" dataKey="z" range={[60, 420]} name={spec.size} />}
-                <Tooltip {...TIP} cursor={{ strokeDasharray: "3 3", stroke: "#3a3f45" }} formatter={fmt} />
+                <Tooltip {...TIP} cursor={{ strokeDasharray: "3 3", stroke: "#34302a" }} formatter={fmt} />
                 <Scatter data={pts} fill={color(0)} fillOpacity={0.7} animationDuration={600}>{pts.map((_, i) => <Cell key={i} fill={color(i)} />)}</Scatter>
               </ScatterChart>
             );
@@ -145,8 +145,8 @@ function Body({ spec, height }: { spec: ChartSpec; height: number }) {
             return (
               <RRadarChart data={rows} outerRadius="72%">
                 <PolarGrid stroke={GRID} />
-                <PolarAngleAxis dataKey="x" tick={{ fill: "#979aa0", fontSize: 11 }} />
-                <PolarRadiusAxis {...AXIS} axisLine={false} tick={{ fill: "#6f7277", fontSize: 10 }} tickFormatter={fmt} />
+                <PolarAngleAxis dataKey="x" tick={{ fill: "#a29b8d", fontSize: 11 }} />
+                <PolarRadiusAxis {...AXIS} axisLine={false} tick={{ fill: "#8b857a", fontSize: 10 }} tickFormatter={fmt} />
                 <Tooltip {...TIP} formatter={fmt} />
                 {ys.length > 1 && legend}
                 {ys.map((k, i) => <Radar key={k} dataKey={k} name={k} stroke={color(i)} fill={color(i)} fillOpacity={0.2} strokeWidth={2} animationDuration={600} />)}
@@ -158,7 +158,7 @@ function Body({ spec, height }: { spec: ChartSpec; height: number }) {
               <RadialBarChart data={sl} innerRadius="18%" outerRadius="100%" barSize={14}>
                 <RadialBar dataKey="value" background={{ fill: "#212327" }} cornerRadius={7} animationDuration={600} />
                 <Tooltip {...TIP} formatter={fmt} />
-                <Legend iconType="circle" iconSize={8} layout="vertical" verticalAlign="middle" align="right" wrapperStyle={{ fontSize: 12, color: "#979aa0" }} />
+                <Legend iconType="circle" iconSize={8} layout="vertical" verticalAlign="middle" align="right" wrapperStyle={{ fontSize: 12, color: "#a29b8d" }} />
               </RadialBarChart>
             );
           }
@@ -168,7 +168,7 @@ function Body({ spec, height }: { spec: ChartSpec; height: number }) {
               <FunnelChart>
                 <Tooltip {...TIP} formatter={fmt} />
                 <Funnel dataKey="value" nameKey="name" data={sl} isAnimationActive animationDuration={600}>
-                  <LabelList position="right" fill="#979aa0" stroke="none" dataKey="name" fontSize={12} />
+                  <LabelList position="right" fill="#a29b8d" stroke="none" dataKey="name" fontSize={12} />
                 </Funnel>
               </FunnelChart>
             );
@@ -181,7 +181,7 @@ function Body({ spec, height }: { spec: ChartSpec; height: number }) {
             );
           case "sunburst":
             return (
-              <SunburstChart data={{ name: "root", children: tree(spec) }} dataKey="value" fill="#4e99a3" stroke="#15171b" textOptions={{ fill: "#fff", fontSize: 11 }}>
+              <SunburstChart data={{ name: "root", children: tree(spec) }} dataKey="value" fill="#c9bda3" stroke="#15171b" textOptions={{ fill: "#d9ceba", fontSize: 11 }}>
                 <Tooltip {...TIP} formatter={fmt} />
               </SunburstChart>
             );

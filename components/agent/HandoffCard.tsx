@@ -16,7 +16,7 @@ export function HandoffCard({ h, latest }: { h: NonNullable<Run["handoff"]>; lat
       {latest && (
         <div className="flex shrink-0 gap-1.5">
           <button type="button" onClick={() => setPip({ open: true, expanded: true })} className="press h-8 rounded-full border border-line px-3 text-[12.5px] text-fg-muted hover:border-dock-line hover:text-fg">Open the browser</button>
-          <button type="button" disabled={busy} onClick={() => void send("continue")} className="press h-8 rounded-full bg-fg px-3.5 text-[12.5px] font-medium text-canvas hover:bg-white disabled:opacity-50">Continue</button>
+          <button type="button" disabled={busy} onClick={() => void send("continue")} className="press h-8 rounded-full bg-fg px-3.5 text-[12.5px] font-medium text-canvas hover:bg-fg-strong disabled:opacity-50">Continue</button>
         </div>
       )}
     </div>

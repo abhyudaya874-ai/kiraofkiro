@@ -186,7 +186,7 @@ export function BrowserPip() {
             <p className="text-[12.5px] font-medium text-fg">Needs you</p>
             <p className="text-[12.5px] leading-snug text-fg-muted">{handoff.reason}</p>
           </div>
-          <button type="button" disabled={busy} onClick={() => { takeOver(false); void send("continue"); }} className="press h-7 shrink-0 rounded-full bg-fg px-3 text-[12px] font-medium text-canvas hover:bg-white disabled:opacity-50">Done, continue</button>
+          <button type="button" disabled={busy} onClick={() => { takeOver(false); void send("continue"); }} className="press h-7 shrink-0 rounded-full bg-fg px-3 text-[12px] font-medium text-canvas hover:bg-fg-strong disabled:opacity-50">Done, continue</button>
         </div>
       )}
 
@@ -202,7 +202,7 @@ export function BrowserPip() {
               <p className="text-[12.5px] text-fg-muted">{note.title}</p>
               {note.detail && pip.expanded && <p className="text-[11.5px] leading-snug text-fg-dim">{note.detail}</p>}
               {note.action === "reconnect" && <button type="button" onClick={() => { dispatch({ t: "retry" }); setAttempt((a) => a + 1); }} className="press mt-1 h-7 rounded-full border border-line px-3 text-[12px] text-fg-muted hover:border-dock-line hover:text-fg">Try again</button>}
-              {note.action === "open" && <button type="button" onClick={() => void openNew()} disabled={opening || !sessionId} className="press mt-1 h-7 rounded-full bg-fg px-3 text-[12px] font-medium text-canvas hover:bg-white disabled:opacity-50">{opening ? "Starting…" : "Open a new browser"}</button>}
+              {note.action === "open" && <button type="button" onClick={() => void openNew()} disabled={opening || !sessionId} className="press mt-1 h-7 rounded-full bg-fg px-3 text-[12px] font-medium text-canvas hover:bg-fg-strong disabled:opacity-50">{opening ? "Starting…" : "Open a new browser"}</button>}
             </div>
           </div>
         )}

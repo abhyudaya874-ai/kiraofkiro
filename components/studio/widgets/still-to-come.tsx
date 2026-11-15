@@ -51,7 +51,7 @@ export function StillToCome({ dataMapping, widgetApi }: AgWidgetParams<Data>) {
       ) : (
         <ul className="space-y-1">
           {state.copy.items.map((i, n) => (
-            <li key={n} className="rounded bg-white/5 px-2 py-1 text-sm">
+            <li key={n} className="rounded bg-fg/5 px-2 py-1 text-sm">
               <div className="font-medium">{i.label}</div>
               <div className="text-xs opacity-60">{i.detail}</div>
             </li>

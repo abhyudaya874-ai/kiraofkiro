@@ -112,7 +112,7 @@ function Create({ onCreated }: { onCreated: () => void }) {
           )}
           <span className="flex-1" />
           <ModelPill value={{ level }} onChange={(c) => setLevel(c.level)} allowCustom={false} />
-          <button type="submit" disabled={busy || prompt.trim().length < 3} className="h-9 rounded-full bg-fg px-4 text-[13.5px] font-medium text-canvas hover:bg-white disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted">{busy ? "Creating…" : "Create"}</button>
+          <button type="submit" disabled={busy || prompt.trim().length < 3} className="h-9 rounded-full bg-fg px-4 text-[13.5px] font-medium text-canvas hover:bg-fg-strong disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted">{busy ? "Creating…" : "Create"}</button>
         </div>
       </form>
       {info.heavy && <p className="mt-2 px-2 text-[12.5px] text-fg-dim">Each run opens a cloud computer for every {kind === "battle" ? "team" : "round"}, so it repeats at most every 6 hours, runs up to {info.dailyCap} times a day, and only {MAX_HEAVY_ON} Battles or Loops can be on at once.</p>}

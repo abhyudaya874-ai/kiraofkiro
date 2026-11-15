@@ -82,7 +82,7 @@ export function LoopCast({ n, onPlaying }: { n: number; onPlaying?: (playing: bo
                 <div className="cast-pop relative size-full">
                   <div className="absolute left-0" style={{ top: lane, width: ring, height: ring, opacity, transition: `opacity 300ms ${EASE}` }}>
                     <Ring size={ring} round={r} before={i > 0 ? preview.rounds[i - 1] : null} look={look} />
-                    <div className={`absolute flex rounded-full ${look.spinning ? "cast-spin" : ""} ${look.crowned ? "shadow-[0_0_0_1px_rgba(255,255,255,0.45),0_0_20px_rgba(255,255,255,0.2)]" : ""}`} style={{ left: (ring - orb) / 2, top: (ring - orb) / 2, width: orb, height: orb }}>
+                    <div className={`absolute flex rounded-full ${look.spinning ? "cast-spin" : ""} ${look.crowned ? "shadow-[0_0_0_1px_rgba(217,206,186,0.45),0_0_20px_rgba(217,206,186,0.2)]" : ""}`} style={{ left: (ring - orb) / 2, top: (ring - orb) / 2, width: orb, height: orb }}>
                       <BattleOrb id={r.orb} size={orb} state="running" tool={r.tool} winner={look.crowned} light paused={!look.crowned || done} />
                     </div>
                   </div>

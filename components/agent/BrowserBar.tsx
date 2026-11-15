@@ -86,7 +86,7 @@ export function AgentBox({ busy, disabled, onSend, onStop }: { busy: boolean; di
       {busy ? (
         <button type="button" onClick={onStop} aria-label="Stop the agent" title="Stop" className="press grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-fg hover:bg-line"><IconStop className="size-4" /></button>
       ) : (
-        <button type="submit" disabled={!can} aria-label="Send to the agent" className="press grid size-9 shrink-0 place-items-center rounded-full bg-fg text-canvas hover:bg-white disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted"><IconArrowUp className="size-[18px]" /></button>
+        <button type="submit" disabled={!can} aria-label="Send to the agent" className="press grid size-9 shrink-0 place-items-center rounded-full bg-fg text-canvas hover:bg-fg-strong disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted"><IconArrowUp className="size-[18px]" /></button>
       )}
     </form>
   );

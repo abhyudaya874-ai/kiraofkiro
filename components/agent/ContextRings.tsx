@@ -18,7 +18,7 @@ function Dial({ r }: { r: Ring }) {
   const shown = r.used > 0 ? Math.max(pct, 4) : 0; // a little use still shows a sliver
   return (
     <svg viewBox="0 0 24 24" className="size-5 -rotate-90" aria-hidden="true">
-      <circle cx="12" cy="12" r={R} fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="2.6" />
+      <circle cx="12" cy="12" r={R} fill="none" stroke="rgba(217,206,186,0.16)" strokeWidth="2.6" />
       <circle cx="12" cy="12" r={R} fill="none" stroke={COLOUR[fillOf(r.worst)]} strokeWidth="2.6" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - shown / 100)} opacity={r.started ? 1 : 0.55} style={{ transition: "stroke-dashoffset 200ms linear, stroke 160ms" }} />
     </svg>
   );
@@ -26,7 +26,7 @@ function Dial({ r }: { r: Ring }) {
 
 function Bar({ a }: { a: AgentLoad }) {
   return (
-    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-fg/10" aria-hidden="true">
       <div className="h-full rounded-full" style={{ width: `${a.used > 0 ? Math.max(a.pct, 2) : 0}%`, background: COLOUR[fillOf(a.pct)], transition: "width 200ms linear, background 160ms" }} />
     </div>
   );
@@ -52,7 +52,7 @@ function Row({ a }: { a: AgentLoad }) {
 function Detail({ a }: { a: AgentLoad }) {
   const tools = toolLine(a.tools);
   return (
-    <li className="rise rounded-lg bg-white/[0.04] px-2.5 py-2 text-[12px] leading-snug" data-testid="ring-detail">
+    <li className="rise rounded-lg bg-fg/[0.04] px-2.5 py-2 text-[12px] leading-snug" data-testid="ring-detail">
       <p className="flex items-baseline gap-2 text-fg"><span className="shrink-0">{a.name}</span><span className="min-w-0 flex-1 truncate text-right text-fg-dim">{a.model ? `${a.model.split("/").pop()} · ${a.provider}` : "no model"}</span></p>
       <p className="mt-0.5 text-fg-muted">
         {a.model ? (
@@ -79,7 +79,7 @@ function Card({ r, more, setMore }: { r: Ring; more: boolean; setMore: (v: boole
       {r.agents.length > 0 && (
         <>
           <ul className="space-y-2" data-testid="ring-agents">{r.agents.map((a) => <Row key={a.id} a={a} />)}</ul>
-          <button type="button" onClick={() => setMore(!more)} aria-expanded={more} data-testid="ring-more" className="press flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-[12.5px] text-accent hover:bg-white/[0.05]">
+          <button type="button" onClick={() => setMore(!more)} aria-expanded={more} data-testid="ring-more" className="press flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-[12.5px] text-accent hover:bg-fg/[0.05]">
             {more ? "Show less" : `Show all tool calls (${calls})`}
             <IconChevronDown className={`ml-auto size-3.5 transition-transform duration-200 ${more ? "rotate-180" : ""}`} />
           </button>

@@ -55,7 +55,7 @@ function LevelSlider({ level, onPick }: { level: Level; onPick: (l: Level) => vo
     >
       <div className="absolute inset-y-0 left-0 rounded-full transition-[width,background-color] duration-150" data-testid="effort-fill" style={{ width: `calc(14px + ${stopLeft(idx, n)})`, backgroundColor: color, backgroundImage: "radial-gradient(rgba(255,255,255,0.28) 1px, transparent 1.3px)", backgroundSize: "6px 6px" }} />
       {LEVELS.map((l, i) => i !== idx && <span key={l} className="absolute top-1/2 size-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg-dim/70" style={{ left: stopLeft(i, n) }} />)}
-      <span className="absolute top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white transition-[left,box-shadow] duration-150" style={{ left: stopLeft(idx, n), boxShadow: `0 0 0 3px color-mix(in srgb, ${color} 45%, transparent), 0 1px 3px rgba(0,0,0,0.45)` }} />
+      <span className="absolute top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg transition-[left,box-shadow] duration-150" style={{ left: stopLeft(idx, n), boxShadow: `0 0 0 3px color-mix(in srgb, ${color} 45%, transparent), 0 1px 3px rgba(0,0,0,0.45)` }} />
     </div>
   );
 }

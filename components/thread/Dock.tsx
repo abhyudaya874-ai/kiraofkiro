@@ -13,7 +13,7 @@ export function Dock(p: {
       <div className="flex items-center gap-1">
         {p.menu}
         <button type="button" onClick={p.onSettle} disabled={p.disabled || p.running} aria-label={p.label}
-          className="ml-auto grid size-10 place-items-center rounded-full bg-fg text-canvas transition-colors hover:bg-white disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted">
+          className="ml-auto grid size-10 place-items-center rounded-full bg-fg text-canvas transition-colors hover:bg-fg-strong disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted">
           {p.running
             ? <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
             : <IconArrowUp className="size-5" />}

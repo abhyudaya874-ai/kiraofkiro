@@ -85,7 +85,7 @@ export function BattleCast({ n, onPlaying }: { n: number; onPlaying?: (playing: 
           })}
           {ended && team.get(preview.champion) && (
             <div className="pointer-events-none absolute" style={{ left: tree.champion.x, top: tree.champion.y, width: 0, height: 0 }} data-testid="battle-champion">
-              <span className="cast-pop absolute -left-[9px] -top-[9px] rounded-full shadow-[0_0_0_1px_rgba(255,255,255,0.45),0_0_16px_rgba(255,255,255,0.25)]"><Token orb={team.get(preview.champion)!.orb} r={9} /></span>
+              <span className="cast-pop absolute -left-[9px] -top-[9px] rounded-full shadow-[0_0_0_1px_rgba(217,206,186,0.45),0_0_16px_rgba(217,206,186,0.25)]"><Token orb={team.get(preview.champion)!.orb} r={9} /></span>
               <span className="fade-in absolute left-4 -top-[7px] whitespace-nowrap text-[10.5px] font-medium leading-[14px] text-fg">{team.get(preview.champion)!.name}</span>
             </div>
           )}
@@ -108,7 +108,7 @@ export function BattleCast({ n, onPlaying }: { n: number; onPlaying?: (playing: 
               <div key={id} data-testid="battle-orb" data-team={id} data-fighting={fighting} className="absolute" style={{ left: slotLeft(layout, slot), top: layout.lift, width: layout.size, transition: `left 420ms ${EASE}` }}>
                 <div className="cast-pop">
                   <div className="relative" style={mover}>
-                    <div style={{ transform: place.squash, transition: `transform ${beat.ms || 120}ms ${EASE}`, scale: String(look.scale), width: layout.size, height: layout.size }} className={`flex ${look.glow ? "rounded-full shadow-[0_0_0_1px_rgba(255,255,255,0.45),0_0_22px_rgba(255,255,255,0.22)]" : ""}`}>
+                    <div style={{ transform: place.squash, transition: `transform ${beat.ms || 120}ms ${EASE}`, scale: String(look.scale), width: layout.size, height: layout.size }} className={`flex ${look.glow ? "rounded-full shadow-[0_0_0_1px_rgba(217,206,186,0.45),0_0_22px_rgba(217,206,186,0.22)]" : ""}`}>
                       <BattleOrb id={t.orb} size={layout.size} state="running" tool={t.tool} winner={look.glow} light paused={!look.glow || done} />
                     </div>
                     <Hp hp={beat.hp[id] ?? 100} width={layout.size} top={layout.size + 7} />

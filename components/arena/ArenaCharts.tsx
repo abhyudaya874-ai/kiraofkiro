@@ -2,10 +2,10 @@ import { niceTicks, scale } from "@/components/charts/geometry";
 import type { Corroboration, Entry } from "@/lib/arena/explain";
 import { DET_WEIGHT, LLM_WEIGHT } from "@/lib/arena/judge";
 
-const TEXT = "#979aa0";
-const AXIS = "#6f7277";
-const GRID = "#282b2f";
-const FG = "#dbdee3";
+const TEXT = "#a29b8d";
+const AXIS = "#8b857a";
+const GRID = "#34302a";
+const FG = "#d9ceba";
 
 /** How each score was made: the counted part (sources, kinds of work, files) and the judged part (the blind judge's five dimensions), stacked. */
 export function ScoreBars({ entries, winnerId }: { entries: readonly Entry[]; winnerId: string }) {
@@ -106,7 +106,7 @@ export function ScoreCurve({ rounds, bestRound }: { rounds: readonly { round: nu
       {t.ticks.map((v) => <g key={v}><line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke={GRID} /><text x={pad.l - 6} y={y(v) + 3.5} textAnchor="end" fontSize={10} fill={AXIS}>{v}</text></g>)}
       {rounds.map((r, i) => (
         <g key={r.round}>
-          <rect x={cx(i) - bw / 2} y={y(r.score)} width={bw} height={Math.max(1, y(0) - y(r.score))} rx={4} fill={r.round === bestRound ? FG : "#3b3f45"}><title>{`Round ${r.round}, ${r.name}: ${r.score}`}</title></rect>
+          <rect x={cx(i) - bw / 2} y={y(r.score)} width={bw} height={Math.max(1, y(0) - y(r.score))} rx={4} fill={r.round === bestRound ? FG : "#34302a"}><title>{`Round ${r.round}, ${r.name}: ${r.score}`}</title></rect>
           <text x={cx(i)} y={y(r.score) - 5} textAnchor="middle" fontSize={10.5} fill={r.round === bestRound ? FG : TEXT}>{r.score}</text>
           <text x={cx(i)} y={H - 28} textAnchor="middle" fontSize={10.5} fill={TEXT}>{`Round ${r.round}`}</text>
           <text x={cx(i)} y={H - 14} textAnchor="middle" fontSize={9.5} fill={AXIS}>{r.name.length > 14 ? `${r.name.slice(0, 13)}…` : r.name}</text>

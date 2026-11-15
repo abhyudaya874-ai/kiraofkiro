@@ -70,7 +70,7 @@ export function Composer() {
         <input name="payerName" placeholder="Payer name" aria-label="Payer name" className={`${pill} w-32`} />
         <input name="payerEmail" type="email" placeholder="Payer email" aria-label="Payer email" className={`${pill} w-44`} />
         <button type="submit" disabled={busy} aria-label={busy ? "Creating" : "Commit promise"}
-          className="ml-auto grid size-10 shrink-0 place-items-center rounded-full bg-fg text-canvas transition-colors hover:bg-white disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted">
+          className="ml-auto grid size-10 shrink-0 place-items-center rounded-full bg-fg text-canvas transition-colors hover:bg-fg-strong disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted">
           {busy
             ? <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
             : <IconArrowUp className="size-5" />}

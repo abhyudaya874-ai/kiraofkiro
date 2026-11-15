@@ -22,7 +22,7 @@ const NAV = [
   { href: "/artifacts", label: "Artifacts", Icon: IconLayers },
   { href: "/new", label: "New promise", Icon: IconDollar },
 ] as const;
-const ROW = "flex h-9 items-center gap-3 rounded-lg px-3 text-[13.5px] transition-colors";
+const ROW = "flex h-9 items-center gap-3 rounded-lg px-3 font-serif text-[15px] transition-colors";
 const SMALL = "press h-7 rounded-md px-2 text-[12.5px] text-fg-muted hover:bg-surface-2 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40";
 
 /** A row being renamed: the title becomes a box. Enter or leaving it saves, Escape keeps the old name. */
@@ -73,7 +73,7 @@ function Row(p: RowProps) {
   const inner = (
     <>
       {p.selecting ? (
-        <span className={`grid size-[15px] shrink-0 place-items-center rounded border ${p.selected ? "border-accent bg-accent text-canvas" : "border-fg-dim"}`}>{p.selected && <IconCheck className="size-3" />}</span>
+        <span className={`grid size-[15px] shrink-0 place-items-center rounded border ${p.selected ? "border-blood bg-blood text-fg" : "border-fg-dim"}`}>{p.selected && <IconCheck className="size-3" />}</span>
       ) : (
         <Icon className="size-[15px] shrink-0 text-fg-dim" />
       )}
@@ -193,7 +193,7 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
   const filtered = prefs.kinds.length > 0;
 
   return (
-    <nav className="flex h-full flex-col" aria-label="Main" onKeyDown={(e) => { if (e.key === "Escape" && selecting) exitSelect(); }}>
+    <nav className="flex h-full flex-col pr-[58px]" aria-label="Main" onKeyDown={(e) => { if (e.key === "Escape" && selecting) exitSelect(); }}>
       <div className="flex h-14 items-center gap-1 px-3">
         <Link href="/" className="mr-auto px-1 font-serif text-[19px] tracking-tight text-fg">{APP_NAME}</Link>
         <button type="button" onClick={openPalette} aria-label="Search (Ctrl+K)" title="Search · Ctrl+K" data-testid="open-palette" className="grid size-8 place-items-center rounded-lg text-fg-muted hover:bg-surface-2 hover:text-fg">
@@ -204,7 +204,7 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
 
       <ul className="space-y-0.5 px-2">
         <li>
-          <button type="button" data-testid="new-chat" onClick={() => { newChat(); router.push("/"); }} className={`${ROW} w-full ${home && !convoId ? "bg-surface-2 text-fg" : "text-fg-muted hover:bg-surface-2/70 hover:text-fg"}`}>
+          <button type="button" data-testid="new-chat" onClick={() => { newChat(); router.push("/"); }} className={`${ROW} w-full border border-dock-line ${home && !convoId ? "bg-surface-2 text-fg" : "text-fg-muted hover:bg-surface-2/70 hover:text-fg"}`}>
             <IconPlus className="size-[17px]" />New chat
           </button>
         </li>
@@ -225,7 +225,7 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
       </ul>
 
       <div className="mt-4 flex items-center gap-1 px-3">
-        <button type="button" onClick={() => setPrefs({ open: !prefs.open })} aria-expanded={prefs.open} className="group flex min-w-0 items-center gap-1 rounded-md py-1 pr-1 text-[12.5px] font-medium text-fg-muted hover:text-fg">
+        <button type="button" onClick={() => setPrefs({ open: !prefs.open })} aria-expanded={prefs.open} className="group flex min-w-0 items-center gap-1 rounded-md py-1 pr-1 font-serif text-[15px] text-fg-muted hover:text-fg">
           <span>History</span>
           <IconChevronDown className={`size-3.5 transition-transform ${prefs.open ? "" : "-rotate-90"}`} />
         </button>
@@ -289,7 +289,7 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
 
       <div className="mt-auto flex items-center gap-2 border-t border-line px-4 py-3">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-[12px] text-fg-muted">
-          <span className="size-1.5 rounded-full bg-accent" />PayPal sandbox
+          <span className="size-1.5 rounded-full bg-ok" />PayPal sandbox
         </span>
         {caps !== null && <span className="text-[12px] text-fg-dim">{onCount}/{caps.length} on</span>}
         <kbd className="ml-auto rounded border border-line px-1.5 py-0.5 font-sans text-[10.5px] text-fg-dim" title="Open search">Ctrl K</kbd>

@@ -105,7 +105,7 @@ function Editor({ pending, onApprove, onCancel }: { pending: PendingPlan & { pla
           {canAdd(plan) ? <button type="button" onClick={() => setPlan(addSlot(plan))} className="press rounded-full px-2 py-1 text-[13px] text-fg-muted hover:text-fg">Add {battle ? "a team" : "a round"}</button> : <span className="text-[12px] text-fg-dim">The most is {MAX_SLOTS}.</span>}
           <span className="flex-1" />
           <button type="button" onClick={onCancel} className="press h-9 rounded-full px-4 text-[13.5px] text-fg-muted hover:text-fg">Cancel</button>
-          <button type="button" disabled={problems.length > 0} onClick={() => onApprove(plan)} data-testid="plan-approve" className="press h-9 rounded-full bg-fg px-5 text-[13.5px] font-medium text-canvas hover:bg-white disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted">
+          <button type="button" disabled={problems.length > 0} onClick={() => onApprove(plan)} data-testid="plan-approve" className="press h-9 rounded-full bg-fg px-5 text-[13.5px] font-medium text-canvas hover:bg-fg-strong disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted">
             Start the {battle ? "battle" : "loop"}
           </button>
         </div>

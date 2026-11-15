@@ -40,7 +40,7 @@ export function AgentHome() {
             <ul key={mode.kind} className="grid gap-2 sm:grid-cols-2" aria-label="Suggestions" data-testid="suggestions" data-mode={mode.kind}>
               {suggestionsFor(mode.kind).map((s) => (
                 <li key={s.text} className="fade-in">
-                  <button type="button" onClick={() => (startsAtOnce(mode.kind) ? void send(s.text) : fillPrompt(s.text))} disabled={busy} className="press h-full w-full rounded-card border border-dashed border-line px-3.5 py-3 text-left text-[13.5px] leading-snug text-fg-muted transition-colors hover:border-dock-line hover:bg-surface hover:text-fg disabled:opacity-50">
+                  <button type="button" onClick={() => (startsAtOnce(mode.kind) ? void send(s.text) : fillPrompt(s.text))} disabled={busy} className="press h-full w-full rounded-card border border-dashed border-bone-line bg-card px-3.5 py-3 text-left text-[13.5px] leading-snug text-fg-muted transition-colors hover:border-dock-line hover:bg-surface hover:text-fg disabled:opacity-50">
                     {s.text}
                     {s.automation && <span className="mt-1.5 flex items-center gap-1 text-[11.5px] text-fg-dim"><IconBolt className="size-3" />Creates an automation</span>}
                   </button>
@@ -64,7 +64,7 @@ export function AgentHome() {
     );
   }
   return (
-    <main className="flex h-full min-h-0 flex-col" data-testid="agent-home">
+    <main className="chat-dim flex h-full min-h-0 flex-col" data-testid="agent-home">
       <header className="flex h-14 shrink-0 items-center gap-2 px-4">
         <UltraOrb size={36} state={ultra} />
         <h1 className="text-[15px] font-medium text-fg">{PAL_NAMES.main}</h1>
