@@ -29,11 +29,11 @@ interface LevelInfo {
 // stay, because saved automations, requests and tests carry them. So the id `light` shows "Misa" and the label "Light" belongs to `ultra`.
 export const LEVEL_INFO: Record<Level, LevelInfo> = {
   // Light races Groq's fastest model against Google's: two providers, so one provider's bad minute does not slow both racers
-  light: { label: "Misa", lead: "GPT-OSS 20B", blurb: "for quick answers. Lowest usage.", first: ["openai/gpt-oss-20b", "gemini-3.5-flash-lite", "qwen/qwen3.8-27b"], hedge: 2, rounds: 4 },
-  standard: { label: "Near", lead: "Free model rotation", blurb: "for balanced speed and depth. Spreads the load across every provider.", first: [], hedge: 2, rounds: 6 },
-  high: { label: "L", lead: "GPT-OSS 120B", blurb: "for deeper reasoning on harder tasks. Higher usage.", first: ["openai/gpt-oss-120b", "nvidia/nemotron-3-ultra-550b-a55b", "gemini-3-flash-preview"], hedge: 2, rounds: 6 },
+  light: { label: "Misa", lead: "GPT-OSS 20B", blurb: "devoted and quick. Kira takes the fastest models.", first: ["openai/gpt-oss-20b", "gemini-3.5-flash-lite", "qwen/qwen3.8-27b"], hedge: 2, rounds: 4 },
+  standard: { label: "Near", lead: "Free model rotation", blurb: "watches from afar and plays every piece. Kira rotates across every free model.", first: [], hedge: 2, rounds: 6 },
+  high: { label: "L", lead: "GPT-OSS 120B", blurb: "thinks deeper than anyone. Kira leads with stronger models.", first: ["openai/gpt-oss-120b", "nvidia/nemotron-3-ultra-550b-a55b", "gemini-3-flash-preview"], hedge: 2, rounds: 6 },
   // Ultra's three racers are three model families: NVIDIA, OpenAI's open weights and Google
-  ultra: { label: "Light", lead: "Nemotron 3 Ultra 550B", blurb: "for maximum effort and thoroughness. Races three models, plans up to 8 rounds. Highest usage.", first: ["nvidia/nemotron-3-ultra-550b-a55b", "openai/gpt-oss-120b", "gemini-3-flash-preview"], hedge: 3, rounds: 8 },
+  ultra: { label: "Light", lead: "Nemotron 3 Ultra 550B", blurb: "plans every move ahead: Kira races three model families.", first: ["nvidia/nemotron-3-ultra-550b-a55b", "openai/gpt-oss-120b", "gemini-3-flash-preview"], hedge: 3, rounds: 8 },
 };
 
 /** The models a person can pin in "Custom". Mirrors the server roster; the server refuses anything not on it. */
@@ -129,8 +129,8 @@ export function describeChoice(choice: ModelChoice): { pill: string; title: stri
     return { pill: p?.label ?? choice.pin.model, title: p?.label ?? choice.pin.model, blurb: "chosen by you. Used first on every call; the other models stay as fallbacks.", maker: makerOf(choice.pin.model) };
   }
   const i = LEVEL_INFO[choice.level];
-  // Standard has no lead model, it rotates through all of them: no mark
-  return { pill: i.label, title: i.lead, blurb: i.blurb, maker: choice.level === "standard" ? null : makerOf(i.first[0] ?? "") };
+  // the popover reads like the shinigami bar: the character, then what it does ("Near watches from afar..."); Standard has no lead model: no mark
+  return { pill: i.label, title: i.label, blurb: i.blurb, maker: choice.level === "standard" ? null : makerOf(i.first[0] ?? "") };
 }
 
 export const PROVIDERS: readonly ChatProvider[] = ["groq", "openrouter", "nvidia", "tokenrouter", "bluesminds", "gemini"];

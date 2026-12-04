@@ -127,7 +127,7 @@ export function ModelPill({ value, onChange, disabled, allowCustom = true, helpe
           <Swap id={custom ? "models" : "effort"} dir={dir}>
           {!custom ? (
             <>
-              <p className="px-1 pb-3 text-[13.5px] leading-snug text-fg-muted">{d.maker && <BrandIcon maker={d.maker} className="mr-1.5 inline-block size-[15px] -translate-y-px align-middle text-fg" />}<span className="font-medium text-fg">{d.title}</span> {d.blurb}</p>
+              <p className="px-1 pb-3 text-[13.5px] leading-snug text-fg-muted">{value.pin && d.maker && <BrandIcon maker={d.maker} className="mr-1.5 inline-block size-[15px] -translate-y-px align-middle text-fg" />}<span className="font-medium text-fg">{d.title}</span> {d.blurb}</p>
               <LevelSlider level={value.level} onPick={(level) => onChange({ level })} />
               <div className="relative mt-2 h-4 text-[11.5px] text-fg-dim">{LEVELS.map((l, i) => <span key={l} className="absolute top-0 -translate-x-1/2 transition-colors duration-150" style={{ left: stopLeft(i, LEVELS.length), ...(l === value.level && !value.pin ? { color: humanTone(l).text } : {}) }}>{LEVEL_INFO[l].label}</span>)}</div>
               {helper && onHelper && (

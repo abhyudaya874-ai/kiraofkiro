@@ -152,7 +152,7 @@ describe("roundsFor / describeChoice / parseChoice", () => {
     expect(roundsFor(c as never)).toBe(n);
   });
   it("names the lead model", () => {
-    expect(describeChoice({ level: "high" })).toMatchObject({ pill: "L", title: "GPT-OSS 120B" });
+    expect(describeChoice({ level: "high" })).toMatchObject({ pill: "L", title: "L", blurb: "thinks deeper than anyone. Kira leads with stronger models." });
     expect(describeChoice({ level: "high", pin: { provider: "groq", model: "openai/gpt-oss-20b" } }).pill).toBe("GPT-OSS 20B");
   });
   it.each([
