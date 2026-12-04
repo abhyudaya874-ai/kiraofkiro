@@ -5,7 +5,7 @@ import { collect, mkDeps, mkSession, stream } from "@/lib/computer/fakes";
 import { applyCEvent, newRun } from "@/lib/computer/run";
 import { defaultPlan } from "./plan";
 import { callModel, defaultModelDeps, resetCooldowns } from "@/lib/computer/model";
-import { findingsReport, pinsFor, proposePlan, runArena, type ArenaDeps } from "./run";
+import { findingsReport, pinsFor, proposePlan, runArena, type ArenaDeps, buildQuestion } from "./run";
 
 const sse = (t: string) => `data: ${JSON.stringify({ choices: [{ delta: { content: t } }] })}\n\ndata: [DONE]\n\n`;
 // How good the blind judge finds each persona or scenario. The judge never sees persona names (they are scrubbed to "the analyst"), so a report
@@ -344,5 +344,14 @@ describe("proposePlan", () => {
     expect(out.plan.success).toBe("under 15 percent");
     expect(out.plan.slots).toHaveLength(4);
     resetCooldowns();
+  });
+});
+
+describe("a contest that builds an app", () => {
+  it("is judged on the builds, whatever question Autopilot drafted", () => {
+    const q = buildQuestion({ title: "HauntLock Cabin", screens: [{}, {}, {}, {}] as never });
+    expect(q).toContain('"HauntLock Cabin"');
+    expect(q).toContain("4 screens");
+    expect(q).not.toMatch(/session duration/i);
   });
 });

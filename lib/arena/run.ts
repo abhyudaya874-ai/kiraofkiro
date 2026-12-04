@@ -123,9 +123,15 @@ const infoFor = (i: number, s: Slot, kind: Plan["kind"], model?: string): Conten
  * chosen, and a final outcome is written from the winner plus the best verified points of the others. In a Loop the teams run one after
  * another, each on a different scenario, until the best answer is good enough or stops improving. Nothing here pays for anything or schedules anything.
  */
+/** Pure. The one question a build contest answers: which team's app is the better build of the approved blueprint. */
+export const buildQuestion = (b: Pick<Blueprint, "title" | "screens">): string =>
+  `Which team's build of "${b.title}" is the better app: more of its ${b.screens.length} screens written and working in the browser, closer to the blueprint pictures in the design check, and its main interactions working?`;
+
 export async function* runArena(session: Session, input: ArenaInput, deps: Deps, a: ArenaDeps, signal?: AbortSignal): AsyncGenerator<CEvent> {
   const t0 = a.now();
-  const { plan } = input;
+  // A contest that builds an app is judged on the builds. Seen 2026-12-04: Autopilot turned "combine @spookbnb and @impulsekit..." into "what is the
+  // average session duration", the judge scored the builds on that, and the answer said the duration "cannot be determined".
+  const plan = input.blueprint ? { ...input.plan, question: buildQuestion(input.blueprint) } : input.plan;
   const kind = plan.kind;
   const problems = planProblems(plan);
   yield { kind: "agent", id: "main", role: "main", title: PAL_NAMES.main, state: "running" };
