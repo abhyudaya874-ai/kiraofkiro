@@ -26,7 +26,9 @@ export function BrowserPip() {
   const { pip, setPip, liveViewUrl, sessionId, adoptBrowser, page, runs, busy, send, stop, handoff } = useAgent();
   const frame = useRef<HTMLIFrameElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const src = useMemo(() => liveViewSrc(liveViewUrl, true), [liveViewUrl]);
+  // Interactive at Kernel's end (readOnly=false works on every browser image); our CSS blocks the mouse until the person takes over.
+  // KERNEL_SET_READ_ONLY would toggle it in place, but only recent images obey it: on older ones Take over did nothing (seen 2026-12-04).
+  const src = useMemo(() => liveViewSrc(liveViewUrl, false), [liveViewUrl]);
   const [view, dispatch] = useReducer(nextView, START);
   const [attempt, setAttempt] = useState(0);
   const [control, setControl] = useState(false);
@@ -132,7 +134,6 @@ export function BrowserPip() {
     if (!handoffKey || view.kind !== "playing" || handled.current === handoffKey || !src) return;
     handled.current = handoffKey;
     setControl(true);
-    frame.current?.contentWindow?.postMessage({ type: "KERNEL_SET_READ_ONLY", readOnly: false, requestId: crypto.randomUUID() }, new URL(src).origin);
     frame.current?.focus();
   }, [handoffKey, view.kind, src]);
 
@@ -141,8 +142,8 @@ export function BrowserPip() {
 
   const takeOver = (next: boolean) => {
     setControl(next);
-    frame.current?.contentWindow?.postMessage({ type: "KERNEL_SET_READ_ONLY", readOnly: !next, requestId: crypto.randomUUID() }, new URL(src).origin);
     if (next) frame.current?.focus();
+    else frame.current?.blur();
   };
   const toggleControl = () => takeOver(!control);
   const url = state?.url ?? page?.url ?? "";
@@ -195,7 +196,12 @@ export function BrowserPip() {
       )}
 
       <div className="relative aspect-[16/10] min-h-[120px] w-full shrink bg-black">
-        {showFrame && <iframe key={attempt} ref={frame} src={src} title="Live browser" allow="autoplay; clipboard-read; clipboard-write" className={`size-full ${pip.expanded ? "" : "pointer-events-none"}`} data-testid="live-view" />}
+        {showFrame && <iframe key={attempt} ref={frame} src={src} title="Live browser" allow="autoplay; clipboard-read; clipboard-write" tabIndex={control ? 0 : -1} className={`size-full ${pip.expanded && control ? "" : "pointer-events-none"}`} data-testid="live-view" data-control={control} />}
+        {pip.expanded && playing && !control && (
+          <button type="button" onClick={() => takeOver(true)} aria-label="Take over the browser" title="Click to take over the mouse and keyboard" data-testid="take-over-overlay" className="group absolute inset-0 cursor-pointer">
+            <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/75 px-3 py-1 text-[12px] text-fg opacity-0 transition-opacity group-hover:opacity-100">Click to take over</span>
+          </button>
+        )}
         {!playing && (
           <div className={`absolute inset-0 grid place-items-center px-5 text-center ${view.kind === "connecting" ? "pointer-events-none bg-black/70" : "bg-surface"}`} data-testid="view-note" aria-live="polite">
             <div className="max-w-[28ch] space-y-1.5">
