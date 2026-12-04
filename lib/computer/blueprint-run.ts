@@ -21,6 +21,9 @@ export interface BlueprintCtx {
 }
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+/** How long the pictures of one drawing may take together. A screen not drawn in time keeps an empty frame, so a slow or rate-limited image
+ * model never holds the blueprint back. Seen 2026-12-04: a Battle's blueprint took longer than the page waited and the teams built without one. */
+export const PICTURE_BUDGET_MS = 80_000;
 
 /** The first draft and its pictures. Null when no model wrote a usable blueprint (the caller builds without one and says so). */
 export async function* draftBlueprint(c: BlueprintCtx, o: { request: string; imageNotes: string[]; winners: string; kind: Blueprint["kind"]; teams?: number }): AsyncGenerator<CEvent, Blueprint | null> {
@@ -49,12 +52,16 @@ export async function* drawScreens(c: BlueprintCtx, b: Blueprint, which: readonl
   yield { kind: "step", agent: c.agent, id: `bp-draw-${b.redraws}-${which.join("")}`, label, state: "running" };
   const t = Date.now();
   const now = c.deps.model.now();
+  const budget = AbortSignal.timeout(PICTURE_BUDGET_MS);
+  const sig = c.signal ? AbortSignal.any([c.signal, budget]) : budget;
+  // a draw that ignores the signal still cannot hold the blueprint past the budget
+  const late = new Promise<{ ok: false; reason: string }>((res) => { const on = () => res({ ok: false, reason: "the picture took too long" }); if (sig.aborted) on(); else sig.addEventListener("abort", on, { once: true }); });
   const results = await Promise.all(which.map(async (n) => {
     const s = b.screens[n - 1];
     if (!allow("blueprint-pictures:day", now, PICTURES_PER_DAY, DAY_MS)) return { n, ok: false as const, reason: "today's picture budget is used up" };
-    let r = await c.deps.draw(drawPrompt(b, s), { signal: c.signal });
+    let r = await Promise.race([c.deps.draw(drawPrompt(b, s), { signal: sig }), late]);
     // a refusal (the model's content filter) or a bad minute: once more, with the softer prompt, before the frame is left empty
-    if (!r.ok && !c.signal?.aborted) r = await c.deps.draw(drawPrompt(b, s, true), { signal: c.signal });
+    if (!r.ok && !sig.aborted) r = await Promise.race([c.deps.draw(drawPrompt(b, s, true), { signal: sig }), late]);
     return r.ok ? { n, ok: true as const, model: r.data.model, jpeg: r.data.jpeg } : { n, ok: false as const, reason: r.reason };
   }));
   const notes: string[] = [];

@@ -434,7 +434,7 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
       void (async () => {
         const set = (b: PendingBlueprint) => setPendingPlan((p) => (p && ticket === planTicket.current ? { ...p, blueprint: b } : p));
         try {
-          const res = await fetch("/api/blueprint", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "draft", kind, n: m.n, message, model }), signal: AbortSignal.timeout(150_000) });
+          const res = await fetch("/api/blueprint", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "draft", kind, n: m.n, message, model }), signal: AbortSignal.timeout(290_000) }); // the pictures stop at 80 s (PICTURE_BUDGET_MS); the server allows 300 s
           const j = (await res.json().catch(() => null)) as { blueprint?: BlueprintCard; error?: string } | null;
           set(res.ok && j?.blueprint ? { state: "ready", card: j.blueprint } : { state: "failed", why: j?.error ?? `The blueprint failed (${res.status}).` });
         } catch (e) {
