@@ -94,7 +94,8 @@ export function createStore(io: StoreIO, genId: () => string) {
   };
 }
 
-const file = () => join(process.cwd(), ".data", "automations.json");
+// On Vercel (VERCEL=1) the project folder is read-only and only /tmp can be written, so automations live there, per instance (docs/DECISIONS.md O83).
+const file = () => join(process.env.VERCEL ? "/tmp" : process.cwd(), ".data", "automations.json");
 const fsIO: StoreIO = {
   read: () => readFile(file(), "utf8").catch(() => null),
   write: async (text) => {
