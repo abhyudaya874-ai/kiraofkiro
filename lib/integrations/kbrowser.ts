@@ -296,3 +296,258 @@ export async function vmAlive(b: LiveBrowser): Promise<boolean> {
     return !(status === 404 || status === 410);
   }
 }
+
+/** A recorded clip the test camera plays. `data` is base64 without the data-URL prefix (lib/computer/camera-clip.ts checks it). */
+export interface CameraClip {
+  mime: "video/webm" | "video/mp4";
+  data: string;
+}
+
+/**
+ * Pure. A script for page.addInitScript that gives the page a camera when the machine has none. Kernel starts Chrome without launch flags, so
+ * --use-fake-device-for-media-stream is out of reach; instead navigator.mediaDevices.getUserMedia is replaced before any page script runs and
+ * returns the tracks of a hidden <video> playing the clip (or of a canvas drawing a moving test pattern when there is no clip). The clip is
+ * turned into a blob: URL inside the page, so it needs no network and no CORS. `token` lets a later install replace an earlier one.
+ * Measured state goes to window.__upCamera: how often the page asked for a camera, how many frames the source made, and any error.
+ */
+export function cameraShim(clip: CameraClip | null, token: string): string {
+  return `(() => {
+  const TOKEN = ${JSON.stringify(token)};
+  if (window.__upCamera && window.__upCamera.token === TOKEN) return;
+  const CLIP = ${JSON.stringify(clip)};
+  const state = { token: TOKEN, calls: 0, frames: 0, source: CLIP ? "clip" : "pattern", error: null };
+  window.__upCamera = state;
+  // Kernel's page.evaluate runs in an isolated world that cannot see this page's window properties (measured 2026-11-23), but every world
+  // shares the DOM: the state is mirrored into an attribute that cameraTest reads.
+  const report = () => { const r = document.documentElement; if (r) r.setAttribute("data-up-camera", JSON.stringify({ calls: state.calls, frames: state.frames, source: state.source, error: state.error })); };
+  setInterval(report, 400);
+  let made = null;
+  const onBody = () => new Promise((r) => (document.body ? r() : document.addEventListener("DOMContentLoaded", () => r(), { once: true })));
+  const fromClip = async () => {
+    const bin = atob(CLIP.data);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const v = document.createElement("video");
+    v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+    v.src = URL.createObjectURL(new Blob([bytes], { type: CLIP.mime }));
+    v.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1";
+    await onBody();
+    document.body.appendChild(v);
+    await v.play();
+    if (v.requestVideoFrameCallback) { const tick = () => { state.frames++; v.requestVideoFrameCallback(tick); }; v.requestVideoFrameCallback(tick); }
+    return v.captureStream();
+  };
+  const fromPattern = async () => {
+    const c = document.createElement("canvas");
+    c.width = 640; c.height = 480;
+    const g = c.getContext("2d");
+    let t = 0;
+    const draw = () => {
+      t++; state.frames++;
+      g.fillStyle = "#15171b"; g.fillRect(0, 0, 640, 480);
+      g.fillStyle = "#e8e2d6"; g.beginPath(); g.arc(320 + Math.sin(t / 20) * 200, 240, 60, 0, Math.PI * 2); g.fill();
+      g.font = "18px sans-serif"; g.fillText("Test camera: no hand clip recorded", 20, 36);
+      requestAnimationFrame(draw);
+    };
+    draw();
+    return c.captureStream(30);
+  };
+  const source = () => (made = made || (CLIP ? fromClip() : fromPattern()).catch((e) => { state.error = String((e && e.message) || e); made = null; report(); throw e; }));
+  const silence = () => { try { return new AudioContext().createMediaStreamDestination().stream.getAudioTracks(); } catch (e) { return []; } };
+  const getUserMedia = async (c) => {
+    state.calls++;
+    report();
+    const want = c || {};
+    if (!want.video) { if (want.audio) return new MediaStream(silence()); throw new DOMException("Requested device not found", "NotFoundError"); }
+    const s = await source();
+    return new MediaStream([...s.getVideoTracks().map((t) => t.clone()), ...(want.audio ? silence() : [])]);
+  };
+  let md = navigator.mediaDevices;
+  if (!md) { md = {}; try { Object.defineProperty(navigator, "mediaDevices", { value: md, configurable: true }); } catch (e) {} }
+  md.getUserMedia = getUserMedia;
+  md.enumerateDevices = async () => [{ deviceId: "kira-camera", groupId: "kira", kind: "videoinput", label: "Kira of Kiro test camera", toJSON() { return this; } }];
+  const legacy = (c, ok, bad) => { getUserMedia(c).then(ok, bad); };
+  navigator.getUserMedia = legacy;
+  navigator.webkitGetUserMedia = legacy;
+})();`;
+}
+
+const Shot = z.object({ url: z.string(), title: z.string(), jpeg: z.string().min(100) });
+export type Shot = z.infer<typeof Shot>;
+
+/** A screenshot of the session's visible tab, as JPEG base64 (small enough for a vision model), after opening `url` when one is given. */
+export async function screenshotPage(b: LiveBrowser, url?: string): Promise<AdapterResult<Shot>> {
+  if (!isOn("kernel")) return degrade("kernel off");
+  const r = await guard("kernel", async () => {
+    const go = url ? `await page.goto(${JSON.stringify(resolveNavUrl(url))}, { waitUntil: "domcontentloaded", timeout: 20000 }); await page.waitForTimeout(1500);` : "await page.waitForTimeout(300);";
+    // a page's web fonts can still be loading at that point (seen 2026-12-03 in Chromium: a title shot in the fallback face), and the
+    // design check scores the screenshot against a picture: wait for them, 3 s at most
+    // an app that loads each screen lazily (lib/computer/scaffold.ts) fetches its modules after the page is up: wait for the network to go
+    // quiet, 8 s at most (a page that keeps fetching, a map or a camera, is shot when the time is up)
+    const settle = url ? 'await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => null);' : "";
+    const fonts = `${settle} await Promise.race([page.evaluate(() => document.fonts.ready.then(() => 1)), page.waitForTimeout(3000)]).catch(() => null);`;
+    const s = Shot.safeParse(await run(b.id, `${go} ${fonts} const jpeg = (await page.screenshot({ type: "jpeg", quality: 60 })).toString("base64"); return { url: page.url(), title: await page.title(), jpeg };`, 45));
+    return s.success ? { ok: true as const, data: s.data } : degrade("kernel: no screenshot came back");
+  });
+  return r.ok ? r : { ...r, reason: plainError(r.reason) };
+}
+
+const CameraState = z.object({ calls: z.number(), frames: z.number(), source: z.enum(["clip", "pattern"]), error: z.string().nullable() });
+const CameraOut = Shot.extend({ camera: CameraState.nullable(), logs: z.array(z.string()) });
+export type CameraRun = z.infer<typeof CameraOut>;
+
+/**
+ * Opens `url` with the test camera installed (cameraShim), lets it run for `seconds`, and returns what happened: the camera calls and frames,
+ * the page's console errors and a screenshot. The page stays open on the visible tab, so the live view shows the app reacting to the clip.
+ */
+export async function cameraTest(b: LiveBrowser, url: string, clip: CameraClip | null, seconds = 8): Promise<AdapterResult<CameraRun>> {
+  if (!isOn("kernel")) return degrade("kernel off");
+  const ms = Math.max(3, Math.min(20, Math.round(seconds))) * 1000;
+  const r = await guard("kernel", async () => {
+    const safe = resolveNavUrl(url);
+    const shim = cameraShim(clip, crypto.randomUUID());
+    const code = `const logs = [];
+      const onLog = (m) => { if (m.type() === "error" || m.type() === "warning") logs.push(m.type() + ": " + m.text().slice(0, 300)); };
+      const onErr = (e) => logs.push("pageerror: " + String(e.message).slice(0, 300));
+      page.on("console", onLog); page.on("pageerror", onErr);
+      try {
+        await page.addInitScript(${JSON.stringify(shim)});
+        await page.goto(${JSON.stringify(safe)}, { waitUntil: "domcontentloaded", timeout: 20000 });
+        await page.waitForTimeout(${ms});
+        await page.waitForTimeout(450);
+        const camera = await page.evaluate(() => { const a = document.documentElement.getAttribute("data-up-camera"); return a ? JSON.parse(a) : null; });
+        const jpeg = (await page.screenshot({ type: "jpeg", quality: 60 })).toString("base64");
+        return { url: page.url(), title: await page.title(), jpeg, camera, logs: logs.slice(-20) };
+      } finally { page.off("console", onLog); page.off("pageerror", onErr); }`;
+    const s = CameraOut.safeParse(await run(b.id, code, Math.ceil(ms / 1000) + 45));
+    return s.success ? { ok: true as const, data: s.data } : degrade("kernel: the camera test returned nothing readable");
+  });
+  return r.ok ? r : { ...r, reason: plainError(r.reason) };
+}
+
+/**
+ * Pure. Spies for page.addInitScript, installed before any page script runs: input listeners and inline handlers, Web Audio, audio played,
+ * speechSynthesis, SpeechRecognition, WebGL contexts, WebSockets and BroadcastChannels, and writes to browser storage. The counts go to the
+ * data-up-probe attribute because the check reads the page from Playwright's isolated world, which shares the DOM but not the page's globals.
+ * Constructors are wrapped in a Proxy, so `instanceof`, statics and prototypes stay the page's own.
+ */
+export function probeShim(): string {
+  return `(() => {
+  if (window.__upProbe) return;
+  const s = window.__upProbe = { listeners: 0, inline: 0, audio: 0, plays: 0, speaks: 0, recog: 0, webgl: 0, sockets: 0, storage: 0 };
+  const INPUT = { click: 1, dblclick: 1, mousedown: 1, mouseup: 1, mousemove: 1, pointerdown: 1, pointerup: 1, pointermove: 1, keydown: 1, keyup: 1, keypress: 1, touchstart: 1, input: 1, change: 1, submit: 1, wheel: 1 };
+  const HANDLERS = ["onclick", "onmousedown", "onpointerdown", "onkeydown", "onkeyup", "oninput", "onchange", "onsubmit", "onmousemove", "onpointermove", "ontouchstart"];
+  const ATTRS = HANDLERS.map((h) => "[" + h + "]").join(",");
+  const inline = () => {
+    let n = 0;
+    try { n += document.querySelectorAll(ATTRS).length; } catch (e) {}
+    for (const t of [window, document, document.body]) if (t) for (const h of HANDLERS) if (t[h]) n++;
+    const els = document.querySelectorAll("button,canvas,input,textarea,select,a,svg,div,span,li,[role=button]");
+    for (let i = 0; i < els.length && i < 600; i++) { const e = els[i]; if (e.onclick || e.onpointerdown || e.onmousedown || e.oninput || e.onkeydown || e.onchange) n++; }
+    return n;
+  };
+  const report = () => { const r = document.documentElement; if (!r) return; s.inline = inline(); r.setAttribute("data-up-probe", JSON.stringify(s)); };
+  setInterval(report, 300);
+  try { const add = EventTarget.prototype.addEventListener; EventTarget.prototype.addEventListener = function (t, f, o) { if (INPUT[t]) s.listeners++; return add.call(this, t, f, o); }; } catch (e) {}
+  const wrap = (name, key) => { const C = window[name]; if (typeof C !== "function") return; try { window[name] = new Proxy(C, { construct(t, a, n) { s[key]++; return Reflect.construct(t, a, n); } }); } catch (e) {} };
+  wrap("AudioContext", "audio"); wrap("webkitAudioContext", "audio"); wrap("SpeechRecognition", "recog"); wrap("webkitSpeechRecognition", "recog"); wrap("WebSocket", "sockets"); wrap("BroadcastChannel", "sockets");
+  try { const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (!(this instanceof HTMLVideoElement)) s.plays++; return play.apply(this, arguments); }; } catch (e) {}
+  try { const ss = window.speechSynthesis; if (ss) { const speak = ss.speak.bind(ss); ss.speak = (u) => { s.speaks++; return speak(u); }; } } catch (e) {}
+  try { const gc = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { const c = gc.apply(this, arguments); if (c && String(t).toLowerCase().indexOf("webgl") === 0) s.webgl++; return c; }; } catch (e) {}
+  try { const si = Storage.prototype.setItem; Storage.prototype.setItem = function () { s.storage++; return si.apply(this, arguments); }; } catch (e) {}
+  try { const idb = window.indexedDB; if (idb) { const open = idb.open.bind(idb); idb.open = function () { s.storage++; return open.apply(null, arguments); }; } } catch (e) {}
+})();`;
+}
+
+const ProbeSpy = z.object({ listeners: z.number(), inline: z.number(), audio: z.number(), plays: z.number(), speaks: z.number(), recog: z.number(), webgl: z.number(), sockets: z.number(), storage: z.number() });
+const ProbeSig = z.object({ h: z.number(), textChars: z.number(), controls: z.number(), els: z.number(), canvases: z.number(), map: z.boolean(), textBox: z.boolean(), loading: z.boolean() });
+const ProbeOut = z.object({
+  url: z.string(),
+  status: z.number().nullable(),
+  loadError: z.string().nullable(),
+  pageErrors: z.array(z.string()),
+  consoleErrors: z.array(z.string()),
+  failedAssets: z.array(z.string()),
+  aiCalls: z.number(),
+  before: ProbeSig.nullable(),
+  after: ProbeSig.nullable(),
+  navigated: z.boolean(),
+  shotChanged: z.boolean(),
+  demo: z.number(),
+  /** One entry per page life (the check returns to the page when a click left it, and the spies start again there). */
+  spy: z.array(ProbeSpy),
+  camera: CameraState.nullable(),
+  jpeg: z.string().nullable(),
+});
+export type ProbeRun = z.infer<typeof ProbeOut>;
+
+/**
+ * Opens `url` like a stranger would and uses it like a person: waits for it to settle, clicks the controls marked data-demo (or the first
+ * buttons), types into the first text box and presses Enter, presses Space, Enter and arrow keys, moves and clicks the mouse, and waits for
+ * replies. It records the HTTP status, uncaught errors, scripts and stylesheets that failed, calls to AI PROXY, the page before and after,
+ * the spies (probeShim), the test camera (cameraShim) and a screenshot. A click that leaves the page is followed by a return to it.
+ */
+export async function probeApp(b: LiveBrowser, url: string, o: { clip: CameraClip | null; settleMs?: number; afterMs?: number }): Promise<AdapterResult<ProbeRun>> {
+  if (!isOn("kernel")) return degrade("kernel off");
+  const settle = Math.max(1000, Math.min(15_000, o.settleMs ?? 4000));
+  const after = Math.max(1000, Math.min(15_000, o.afterMs ?? 5000));
+  const r = await guard("kernel", async () => {
+    const code = probeCode(resolveNavUrl(url), `${cameraShim(o.clip, crypto.randomUUID())}\n${probeShim()}`, settle, after);
+    const s = ProbeOut.safeParse(await run(b.id, code, 150));
+    return s.success ? { ok: true as const, data: s.data } : degrade(`kernel: the app check returned nothing readable (${s.error.issues[0]?.path.join(".") ?? "?"})`);
+  });
+  return r.ok ? r : { ...r, reason: plainError(r.reason) };
+}
+
+/** Pure. The Playwright script probeApp runs (the body of an async function with `page` in scope). `url` must already be checked. */
+export function probeCode(safe: string, shim: string, settle: number, after: number): string {
+  return `const out = { url: "", status: null, loadError: null, pageErrors: [], consoleErrors: [], failedAssets: [], aiCalls: 0, before: null, after: null, navigated: false, shotChanged: false, demo: 0, spy: [], camera: null, jpeg: null };
+      const asset = (q) => { const t = q.resourceType(); return t === "script" || t === "stylesheet"; };
+      const onErr = (e) => { if (out.pageErrors.length < 20) out.pageErrors.push(String((e && e.message) || e).slice(0, 240)); };
+      const onLog = (m) => { if (m.type() === "error" && out.consoleErrors.length < 20) out.consoleErrors.push(m.text().slice(0, 240)); };
+      const onFail = (q) => { if (asset(q) && out.failedAssets.length < 20) out.failedAssets.push(((q.failure() && q.failure().errorText) || "failed") + " " + q.url().slice(0, 160)); };
+      const onResp = (r) => { if (asset(r.request()) && r.status() >= 400 && out.failedAssets.length < 20) out.failedAssets.push("HTTP " + r.status() + " " + r.url().slice(0, 160)); };
+      const onReq = (q) => { const u = q.url(); if (q.method() === "POST" && u.includes("/api/ai/") && (u.includes("/chat/completions") || u.endsWith("/search"))) out.aiCalls++; };
+      const SIG = () => {
+        const body = document.body; const t = body ? (body.innerText || "") : ""; let h = 7;
+        for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+        const big = (e) => { const r = e.getBoundingClientRect(); return r.width >= 100 && r.height >= 100; };
+        const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; };
+        const lead = t.trim().toLowerCase();
+        return { h, textChars: t.trim().length, controls: Array.from(document.querySelectorAll("button, a[href], input, textarea, select, [role=button], [data-demo]")).filter(shown).length, els: document.getElementsByTagName("*").length, canvases: Array.from(document.querySelectorAll("canvas")).filter(big).length, map: !!document.querySelector(".maplibregl-map, .leaflet-container, .mapboxgl-map, .cesium-widget"), textBox: !!document.querySelector("textarea, input[type=text], input[type=search], input:not([type]), [contenteditable=true]"), loading: lead.length < 80 && (lead.startsWith("loading") || lead.startsWith("please wait")) };
+      };
+      const readSpy = async () => { const v = await page.evaluate(() => { const a = document.documentElement && document.documentElement.getAttribute("data-up-probe"); return a ? JSON.parse(a) : null; }).catch(() => null); if (v) out.spy.push(v); };
+      const shot = async (q) => (await page.screenshot({ type: "jpeg", quality: q })).toString("base64");
+      page.on("pageerror", onErr); page.on("console", onLog); page.on("requestfailed", onFail); page.on("response", onResp); page.on("request", onReq);
+      try {
+        await page.addInitScript(${JSON.stringify(shim)});
+        let resp = null;
+        try { resp = await page.goto(${JSON.stringify(safe)}, { waitUntil: "load", timeout: 30000 }); } catch (e) { out.loadError = String((e && e.message) || e).split("\\n")[0].slice(0, 200); }
+        out.status = resp ? resp.status() : null;
+        if (!out.loadError) {
+          const home = page.url();
+          const back = async () => { if (page.url() !== home) { out.navigated = true; await readSpy(); await page.goto(home, { waitUntil: "load", timeout: 20000 }).catch(() => {}); await page.waitForTimeout(800); } };
+          await page.waitForTimeout(${settle});
+          out.before = await page.evaluate(SIG).catch(() => null);
+          const first = await shot(40);
+          const marked = page.locator("[data-demo]:visible");
+          out.demo = await marked.count().catch(() => 0);
+          const targets = out.demo ? marked : page.locator("button:visible, [role=button]:visible, input[type=button]:visible, input[type=submit]:visible");
+          const n = Math.min(3, await targets.count().catch(() => 0));
+          for (let i = 0; i < n; i++) { await targets.nth(i).click({ timeout: 2500 }).catch(() => {}); await page.waitForTimeout(700); await back(); }
+          const box = page.locator("textarea:visible, input[type=text]:visible, input[type=search]:visible, input:not([type]):visible, [contenteditable=true]:visible").first();
+          if (await box.count().catch(() => 0)) { await box.fill("hello from the other side", { timeout: 2500 }).catch(() => {}); await box.press("Enter", { timeout: 2500 }).catch(() => {}); await page.waitForTimeout(900); await back(); }
+          for (const k of ["Space", "Enter", "ArrowRight", "ArrowUp", "ArrowLeft"]) { await page.keyboard.press(k).catch(() => {}); await page.waitForTimeout(250); }
+          await page.mouse.move(160, 160).catch(() => {}); await page.mouse.move(1100, 640, { steps: 14 }).catch(() => {}); await page.mouse.click(640, 420).catch(() => {});
+          await page.waitForTimeout(${after});
+          await back();
+          out.after = await page.evaluate(SIG).catch(() => null);
+          out.shotChanged = first !== (await shot(40));
+          out.jpeg = await shot(60);
+          out.camera = await page.evaluate(() => { const a = document.documentElement.getAttribute("data-up-camera"); return a ? JSON.parse(a) : null; }).catch(() => null);
+          await readSpy();
+        }
+        out.url = page.url();
+        return out;
+      } finally { page.off("pageerror", onErr); page.off("console", onLog); page.off("requestfailed", onFail); page.off("response", onResp); page.off("request", onReq); }`;
+}

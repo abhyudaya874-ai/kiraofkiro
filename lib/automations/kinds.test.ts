@@ -98,7 +98,7 @@ describe("who works on each kind", () => {
   it("the agent that goes first on a kind is the one at the front of its team", () => {
     for (const k of KINDS) if (KIND_INFO[k].first) expect(TEAM_OF[k][0], k).toBe(KIND_INFO[k].first);
   });
-  it("UltraPal is on every team, in front for the whole-team and contest kinds and behind the specialist otherwise", () => {
+  it("Kira is on every team, in front for the whole-team and contest kinds and behind the specialist otherwise", () => {
     for (const k of KINDS) expect(TEAM_OF[k]).toContain("main");
     for (const k of ["task", "battle", "loop"] as const) expect(TEAM_OF[k][0]).toBe("main");
     for (const k of ["research", "browser", "watch", "rails", "exam"] as const) expect(TEAM_OF[k][0]).not.toBe("main");

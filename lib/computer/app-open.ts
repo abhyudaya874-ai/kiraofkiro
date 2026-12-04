@@ -7,7 +7,7 @@ import { APP_TITLES } from "./pals";
 const rowsIn = (csv: string): number => Math.max(0, csv.trim().split("\n").length - 1);
 
 /**
- * UltraPal opens one of the app's own screens: the data goes into the workspace as CSV (so the planner and TerminalPal can read it) and the
+ * Kira opens one of the app's own screens: the data goes into the workspace as CSV (so the planner and Mikami can read it) and the
  * UI opens the matching tab. Read-only: nothing here writes to the database or moves money. Returns what the planner should know.
  */
 export async function* openAppArtifact(ctx: SubCtx, name: AppName): AsyncGenerator<CEvent, string> {

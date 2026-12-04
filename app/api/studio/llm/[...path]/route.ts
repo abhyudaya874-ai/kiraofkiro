@@ -2,6 +2,7 @@ import { getEnv } from "@/lib/env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 300; // the same in every route handler, so Vercel bundles them into one function that shares memory (docs/DECISIONS.md O83); Hobby's limit
 
 /**
  * Keeps the LLM key OFF the browser (AG Studio docs: "Keeping Keys Off the Client").

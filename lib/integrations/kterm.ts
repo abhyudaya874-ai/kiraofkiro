@@ -50,7 +50,24 @@ export const shq = (s: string): string => `'${s.replace(/'/g, `'\\''`)}'`;
 
 const client = () => new Kernel({ apiKey: getEnv().KERNEL_API_KEY });
 
+/**
+ * Kernel deletes a browser after timeout_seconds without BROWSER activity, and a shell command is not browser activity: seen live 2026-11-24, a
+ * build that only used the terminal for ten minutes lost its cloud computer half way (410). So a shell command also pings the browser, at most
+ * once a minute, without waiting for it.
+ */
+const lastPing = new Map<string, number>();
+export const PING_EVERY_MS = 60_000;
+/** Pure. Whether this VM's browser is due a keep-alive ping. */
+export const pingDue = (last: number | undefined, now: number): boolean => last === undefined || now - last >= PING_EVERY_MS;
+function keepAlive(vm: string): void {
+  const now = Date.now();
+  if (!pingDue(lastPing.get(vm), now)) return;
+  lastPing.set(vm, now);
+  void client().browsers.playwright.execute(vm, { code: "return 1", timeout_sec: 5 }).catch(() => undefined);
+}
+
 async function sh(vm: string, command: string, timeoutSec: number, cwd: string | null = WORKDIR): Promise<ExecResult> {
+  keepAlive(vm);
   const r = await client().browsers.process.exec(vm, { command: "/bin/bash", args: ["-lc", command], cwd, timeout_sec: timeoutSec });
   const err = b64d(r.stderr_b64);
   return { exit: r.exit_code ?? -1, out: clipOutput(b64d(r.stdout_b64) + (err ? `${b64d(r.stdout_b64) ? "\n" : ""}${err}` : "")), ms: r.duration_ms ?? 0 };
@@ -75,11 +92,20 @@ export async function serveInVm(vm: string, command: string, port: number): Prom
   if (!Number.isInteger(port) || port < 1024 || port > 65535) return degrade("port must be 1024-65535");
   return guard("kernel", async () => {
     const log = `/tmp/serve-${port}.log`;
+    const cmdFile = `/tmp/serve-${port}.cmd`;
+    const pidFile = `/tmp/serve-${port}.pid`;
     const probe = `$(curl -s -m 2 http://localhost:${port}/ | tr -s '[:space:]' ' ' | head -c 200)`;
+    // A port that is busy: the SAME command is refused (an agent "restarting" in a loop); a server this tool started with another command is
+    // stopped first (its process group, by the pid it recorded), so a fixed command can take the port; anything else is refused. pkill -f is
+    // not suggested: its pattern matches its own shell and kills it (exit -1, seen live).
     const script =
       `mkdir -p ${WORKDIR}; ` +
-      `if curl -s -m 2 -o /dev/null http://localhost:${port}/; then echo "port ${port} is ALREADY serving: GET / -> ${probe}"; echo "use another port, or free it first: pkill -f 'http.server ${port}'"; exit 3; fi; ` +
-      `cd ${WORKDIR}; (setsid nohup bash -lc ${shq(command)} > ${log} 2>&1 &); ` +
+      `if curl -s -m 2 -o /dev/null http://localhost:${port}/; then ` +
+      `if [ -f ${cmdFile} ] && [ "$(cat ${cmdFile})" = ${shq(command)} ]; then echo "port ${port} is ALREADY serving this same command: GET / -> ${probe}"; echo "it is running: open http://localhost:${port}/ (or a path under it); do not start it again"; exit 3; fi; ` +
+      `if [ -f ${pidFile} ]; then kill -- -$(cat ${pidFile}) 2>/dev/null; kill $(cat ${pidFile}) 2>/dev/null; for i in $(seq 1 20); do curl -s -m 1 -o /dev/null http://localhost:${port}/ || break; sleep 0.25; done; echo "stopped the earlier server on :${port}"; fi; ` +
+      `if curl -s -m 2 -o /dev/null http://localhost:${port}/; then echo "port ${port} is taken by something else: GET / -> ${probe}"; echo "use another port"; exit 3; fi; ` +
+      `fi; ` +
+      `cd ${WORKDIR}; printf %s ${shq(command)} > ${cmdFile}; (setsid nohup bash -lc ${shq(command)} > ${log} 2>&1 & echo $! > ${pidFile}); ` +
       `for i in $(seq 1 40); do if curl -s -m 2 -o /dev/null http://localhost:${port}/; then echo "listening on :${port} (started from ${WORKDIR} unless the command cd's)"; echo "GET / -> ${probe}"; exit 0; fi; sleep 0.75; done; ` +
       `echo "not listening on :${port} after 30s"; tail -n 30 ${log}; exit 1`;
     return { ok: true, data: await sh(vm, script, 60, "/") };

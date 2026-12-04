@@ -1,6 +1,6 @@
 import { csvOf } from "./artifacts";
 
-/** The app's own screens UltraPal can load as data. Each becomes a CSV the planner reads and the user sees as a tab. */
+/** The app's own screens Kira can load as data. Each becomes a CSV the planner reads and the user sees as a tab. */
 export const APP_NAMES = ["newsroom", "dashboard", "timeline", "proctor"] as const;
 export type AppName = (typeof APP_NAMES)[number];
 
@@ -24,7 +24,7 @@ export interface ProctorSnap {
 
 const iso = (ms: number | null): string => (ms === null ? "" : new Date(ms).toISOString());
 
-/** Pure. Premium bodies are never included: the story text is behind the paywall and only PromisePal may unlock it. */
+/** Pure. Premium bodies are never included: the story text is behind the paywall and only Soichiro may unlock it. */
 export const newsroomCsv = (a: readonly ArticleRow[]): string =>
   csvOf(["slug", "title", "access", "price", "currency", "published", "summary"], a.map((x) => [x.slug, x.title, x.premium ? "premium" : "free", x.price, x.currency, x.published, x.dek]));
 

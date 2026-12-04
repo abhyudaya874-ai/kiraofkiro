@@ -7,6 +7,7 @@ import { paypal } from "@/lib/paypal";
 import type { Condition } from "@/lib/verdict";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 300; // the same in every route handler, so Vercel bundles them into one function that shares memory (docs/DECISIONS.md O83); Hobby's limit
 
 const UNLOCKED = new Set(["APPROVED", "COMPLETED"]); // sandbox order approved by the buyer, capture may still be pending
 

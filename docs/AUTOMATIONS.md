@@ -1,6 +1,6 @@
 # Automations
 
-Pals that work while you sleep, inside ceilings that cannot be argued with. An automation runs the same team you chat with, with nobody watching, on a schedule.
+Shinigami that work while you sleep, inside ceilings that cannot be argued with. An automation runs the same team you chat with, with nobody watching, on a schedule.
 
 > Anything that runs unattended is a spending and safety risk, so every kind has its **own** shortest interval, daily cap and time limit, and the two most expensive kinds are limited to two switched on at once.
 
@@ -8,12 +8,12 @@ Pals that work while you sleep, inside ceilings that cannot be argued with. An a
 
 | Kind | Who goes first | What it does | Shortest repeat | Runs / 24 h | Time limit |
 |---|---|---|---|---|---|
-| **Team task** | UltraPal + whole team | research, browsing, terminal work, files | 30 min | 12 | 8 min |
-| **Research brief** | ResearchPal | searches the web, writes a short cited brief | 30 min | 12 | 8 min |
-| **Browser task** | BrowserPal | opens a page and does something there | 30 min | 12 | 8 min |
-| **Page watch** | BrowserPal | re-reads a page and says what changed since the last run | 30 min | 12 | 8 min |
-| **Rail check** | SituationPal | compares PayPal with other rails for your idea, with sandbox checks | 60 min | 6 | 10 min |
-| **Deal exam** | RivalPal | stress-tests a deal; reports SEALED, CONDITIONAL or REFUSED | 60 min | 6 | 8 min |
+| **Team task** | Kira + whole team | research, browsing, terminal work, files | 30 min | 12 | 8 min |
+| **Research brief** | Watari | searches the web, writes a short cited brief | 30 min | 12 | 8 min |
+| **Browser task** | Mello | opens a page and does something there | 30 min | 12 | 8 min |
+| **Page watch** | Mello | re-reads a page and says what changed since the last run | 30 min | 12 | 8 min |
+| **Rail check** | Matsuda | compares PayPal with other rails for your idea, with sandbox checks | 60 min | 6 | 10 min |
+| **Deal exam** | Ryuk | stress-tests a deal; reports SEALED, CONDITIONAL or REFUSED | 60 min | 6 | 8 min |
 | **Battle** | 2 to 4 teams | teams with different methods answer one question; a blind judge picks | 6 h | 3 | 15 min |
 | **Loop** | 2 to 4 rounds | rounds on different scenarios, each aimed at the weakest point so far | 6 h | 3 | 15 min |
 
@@ -25,7 +25,7 @@ Schedules: every N minutes (30 minimum, one week maximum), or daily, weekdays or
 * At most **2** heavy automations (Battle, Loop) switched on at once. Each run opens a cloud computer per team, so the store refuses a third and says why.
 * One run at a time per server process.
 * **No money.** `promise` is denied inside every automation, and so is `automate`, so an automation can neither move sandbox money nor create another automation.
-* UltraPal's `automate` action only works when **the user's own message contains a scheduling word** (`asksForSchedule`). A web page cannot talk it into creating a job. A test found that "a few cents each" and "use each one's fee page" had counted as asking for a schedule, so the gate now requires a *time* word.
+* Kira's `automate` action only works when **the user's own message contains a scheduling word** (`asksForSchedule`). A web page cannot talk it into creating a job. A test found that "a few cents each" and "use each one's fee page" had counted as asking for a schedule, so the gate now requires a *time* word.
 
 ## Page watch: the answer is parsed by code
 
@@ -48,7 +48,7 @@ A serverless host has no durable disk and no long-lived timer. On Vercel the Aut
 
 * **Dashboard** (artifact tab): automation reliability heat map, run-time candlesticks, agents used, where promised money went (waterfall), outcomes, verdict activity.
 * **Timeline** (artifact tab and `/timeline`): a lane per automation with finished and planned runs, Proctor checks and verdicts, plus "Up next" with **Run now**.
-* UltraPal gets the same data as CSV (`app/automations.csv`, `app/automation-runs.csv`), so you can ask it "which of my automations is flaky?" and it answers from real rows.
+* Kira gets the same data as CSV (`app/automations.csv`, `app/automation-runs.csv`), so you can ask it "which of my automations is flaky?" and it answers from real rows.
 
 ## Bugs found by running it
 

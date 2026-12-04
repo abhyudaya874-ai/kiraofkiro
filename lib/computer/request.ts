@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ImagesIn } from "./images";
 
-/** Largest request body /api/agent reads: 3 pictures at their cap plus text and a few selections. */
+/** Largest request body /api/agent reads: 4 pictures at their cap (1.44 MB) plus text and a few selections. */
 export const MAX_BODY_BYTES = 1_700_000;
 
 /** The body of POST /api/agent. `model` is read leniently (parseChoice) so a stale client never breaks a send. */
@@ -18,7 +18,11 @@ export const AgentBody = z.object({
   mode: z.unknown().optional(),
   /** The scenarios a person approved or wrote for a Battle or Loop; checked by readPlan before anything runs. */
   approved: z.unknown().optional(),
-  /** Minutes east of UTC where the user is (for "daily 09:00" in an automation UltraPal creates). */
+  /** The shinigami bar: the level the shinigami run at (lib/computer/shinigami.ts), read leniently by parseHelper. */
+  helper: z.unknown().optional(),
+  /** A Battle or Loop that builds an app: the blueprint the person approved in the review dialog (lib/computer/blueprint-store.ts). */
+  blueprint: z.string().uuid().optional(),
+  /** Minutes east of UTC where the user is (for "daily 09:00" in an automation Kira creates). */
   tz: z.number().int().min(-840).max(840).optional(),
 });
 export type AgentBody = z.infer<typeof AgentBody>;

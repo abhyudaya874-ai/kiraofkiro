@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>probe fixture</title>
+<script src="https://cdn.jsdelivr.net/npm/tone@15.0.4/build/Tone.js"></script>
+</head>
+<body style="background:#111;color:#eee;font-family:sans-serif">
+<h1>Probe fixture: three.js, Tone.js, a socket and storage</h1>
+<button data-demo id="go" onclick="document.getElementById('out').textContent='clicked ' + Date.now()">Go</button>
+<button id="tone">Tone</button>
+<p id="out">not clicked</p>
+<canvas id="c" width="400" height="300"></canvas>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById("c") });
+const scene = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(60, 4 / 3, 0.1, 10); cam.position.z = 3;
+const box = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshNormalMaterial()); scene.add(box);
+(function loop() { box.rotation.y += 0.02; r.render(scene, cam); requestAnimationFrame(loop); })();
+document.getElementById("tone").addEventListener("click", async () => { await Tone.start(); new Tone.Synth().toDestination().triggerAttackRelease("C4", "8n"); });
+try { new WebSocket("ws://127.0.0.1:9/"); } catch (e) {}
+localStorage.setItem("probe", "1");
+window.__fixtureOk = typeof Tone.Synth === "function" && r instanceof THREE.WebGLRenderer;
+</script>
+</body></html>

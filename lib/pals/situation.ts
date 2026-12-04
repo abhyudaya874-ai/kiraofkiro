@@ -3,7 +3,7 @@ import { extractJson } from "@/lib/browse/actions";
 import type { ProbeRow } from "./probe";
 import type { FetchedPage } from "./rival";
 
-/** One rail SituationPal compares. Seeds are fixed below; more are DISCOVERED per idea (Lemon Squeezy, Razorpay, Paddle ...) and must be cited. */
+/** One rail Matsuda compares. Seeds are fixed below; more are DISCOVERED per idea (Lemon Squeezy, Razorpay, Paddle ...) and must be cited. */
 export interface RailDef {
   id: string;
   name: string;
@@ -210,7 +210,7 @@ export function buildSituationCard(i: Omit<SituationCard, "rails" | "unknown"> &
 }
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
-/** Pure. What UltraPal reads back. States the band, what was measured and what was not, and never calls a forecast a fact. */
+/** Pure. What Kira reads back. States the band, what was measured and what was not, and never calls a forecast a fact. */
 export function summarizeSituation(c: SituationCard): string {
   const lines = [`Situation: "${c.idea.slice(0, 160)}". Needs weighed: ${c.needs.map((n) => `${n.need}(${n.weight})`).join(", ")}${c.needsDefaulted ? " (defaulted: no model could read the idea)" : ""}.`];
   if (c.discovered.length) lines.push(`Rails found beyond the seeds: ${c.discovered.map((d) => `${d.name} (${d.url})`).join(", ")}.`);

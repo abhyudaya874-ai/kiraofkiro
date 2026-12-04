@@ -32,6 +32,8 @@ const Schema = z.object({
   CAP_TOKENROUTER: flag,
   CAP_BLUESMINDS: flag,
   CAP_GEMINI: flag,
+  /** 1 = the quick path for a live demo: app builds skip the design check's fix pass (chat) and the comparison (Battle, Loop), screens go 3 at a time. */
+  DEMO_MODE: flag,
   CAP_TAVILY: flag,
   CAP_EXA: flag,
   AUTOMATIONS_SCHEDULER: blank(z.enum(["on", "off"]).default("on")), // "off" = the in-process timer never starts (use POST /api/automations/tick instead)
@@ -66,7 +68,7 @@ const Schema = z.object({
   GEMINI_API_KEY: opt(), // Google AI Studio; only free-tier models are allowlisted, and they stay free only while the key's project has no billing account
   TAVILY_API_KEY: opt(),
   EXA_API_KEY: opt(),
-  STRIPE_SANDBOX_KEY: opt(), // SuperPal examiners (D-RIVAL): keys arrive later; blank = that row is NOT_MEASURABLE
+  STRIPE_SANDBOX_KEY: opt(), // Rem examiners (D-RIVAL): keys arrive later; blank = that row is NOT_MEASURABLE
   SHOPIFY_SANDBOX_KEY: opt(),
   APPLE_SANDBOX_KEY: opt(),
   ADYEN_SANDBOX_KEY: opt(),
@@ -83,11 +85,14 @@ export type Env = z.infer<typeof Schema>;
 let cached: Env | undefined;
 
 /**
- * Pure. On Render the service is told its own public address (RENDER_EXTERNAL_URL), so a deploy that did not set APP_URL uses that one instead of
+ * Pure. On Render the service is told its own public address (RENDER_EXTERNAL_URL), and on Vercel the project's production domain
+ * (VERCEL_PROJECT_PRODUCTION_URL, a host with no scheme, set at build and run time), so a deploy that did not set APP_URL uses that one instead of
  * localhost: PayPal's return URL and the app's calls to its own routes then point at the real site with no second pass. An APP_URL that is set always wins.
  */
 export function withRenderUrl(e: Record<string, string | undefined>): Record<string, string | undefined> {
-  return e.APP_URL || !e.RENDER_EXTERNAL_URL ? e : { ...e, APP_URL: e.RENDER_EXTERNAL_URL };
+  if (e.APP_URL) return e;
+  if (e.RENDER_EXTERNAL_URL) return { ...e, APP_URL: e.RENDER_EXTERNAL_URL };
+  return e.VERCEL_PROJECT_PRODUCTION_URL ? { ...e, APP_URL: `https://${e.VERCEL_PROJECT_PRODUCTION_URL}` } : e;
 }
 
 /** Lazy + memoised so `next build` works without secrets. Crashes readably. */

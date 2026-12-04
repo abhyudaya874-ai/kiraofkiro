@@ -33,19 +33,19 @@ export interface KindInfo {
 
 const MIN = 60_000;
 export const KIND_INFO: Record<Kind, KindInfo> = {
-  task: { label: "Team task", blurb: "UltraPal and the whole team do it: research, browsing, terminal work and files.", placeholder: "Describe what you want done: research, run commands, browse, save files…", minMinutes: 30, dailyCap: 12, timeoutMs: 8 * MIN, heavy: false, first: null, deny: [] },
-  research: { label: "Research brief", blurb: "ResearchPal searches the web and writes a short brief with its sources.", placeholder: "What should it research? Name the topic and what to look for…", minMinutes: 30, dailyCap: 12, timeoutMs: 8 * MIN, heavy: false, first: "research", deny: ["browser", "terminal", "rival", "situation"] },
-  browser: { label: "Browser task", blurb: "BrowserPal opens a page and does something there: search, scroll, read, collect.", placeholder: "Say which page to open and what to do there. Include the address…", minMinutes: 30, dailyCap: 12, timeoutMs: 8 * MIN, heavy: false, first: "browser", deny: [] },
-  watch: { label: "Page watch", blurb: "BrowserPal re-reads a page and says what changed since the last run.", placeholder: "Which page to watch, and what to look at on it. Include the address…", minMinutes: 30, dailyCap: 12, timeoutMs: 8 * MIN, heavy: false, first: "browser", deny: [] },
-  rails: { label: "Rail check", blurb: "SituationPal compares PayPal with other payment rails for your idea, with sandbox checks.", placeholder: "Describe the product or idea, who pays, how much and where…", minMinutes: 60, dailyCap: 6, timeoutMs: 10 * MIN, heavy: false, first: "situation", deny: [] },
-  exam: { label: "Deal exam", blurb: "RivalPal stress-tests a deal or promise and reports SEALED, CONDITIONAL or REFUSED.", placeholder: "Describe the deal in plain words: who pays what, when, and what releases it…", minMinutes: 60, dailyCap: 6, timeoutMs: 8 * MIN, heavy: false, first: "rival", deny: [] },
+  task: { label: "Team task", blurb: "Kira and the whole team do it: research, browsing, terminal work and files.", placeholder: "Describe what you want done: research, run commands, browse, save files…", minMinutes: 30, dailyCap: 12, timeoutMs: 8 * MIN, heavy: false, first: null, deny: [] },
+  research: { label: "Research brief", blurb: "Watari searches the web and writes a short brief with its sources.", placeholder: "What should it research? Name the topic and what to look for…", minMinutes: 30, dailyCap: 12, timeoutMs: 8 * MIN, heavy: false, first: "research", deny: ["browser", "terminal", "rival", "situation"] },
+  browser: { label: "Browser task", blurb: "Mello opens a page and does something there: search, scroll, read, collect.", placeholder: "Say which page to open and what to do there. Include the address…", minMinutes: 30, dailyCap: 12, timeoutMs: 8 * MIN, heavy: false, first: "browser", deny: [] },
+  watch: { label: "Page watch", blurb: "Mello re-reads a page and says what changed since the last run.", placeholder: "Which page to watch, and what to look at on it. Include the address…", minMinutes: 30, dailyCap: 12, timeoutMs: 8 * MIN, heavy: false, first: "browser", deny: [] },
+  rails: { label: "Rail check", blurb: "Matsuda compares PayPal with other payment rails for your idea, with sandbox checks.", placeholder: "Describe the product or idea, who pays, how much and where…", minMinutes: 60, dailyCap: 6, timeoutMs: 10 * MIN, heavy: false, first: "situation", deny: [] },
+  exam: { label: "Deal exam", blurb: "Ryuk stress-tests a deal or promise and reports SEALED, CONDITIONAL or REFUSED.", placeholder: "Describe the deal in plain words: who pays what, when, and what releases it…", minMinutes: 60, dailyCap: 6, timeoutMs: 8 * MIN, heavy: false, first: "rival", deny: [] },
   battle: { label: "Battle", blurb: "Teams with different methods answer the same question; a blind judge picks the winner.", placeholder: "The question the teams should answer. Pick one where methods can disagree…", minMinutes: 360, dailyCap: 3, timeoutMs: 15 * MIN, heavy: true, first: null, deny: [], count: { label: "Teams", min: 2, max: 4, default: 3 } },
   loop: { label: "Loop", blurb: "Rounds on different scenarios, each aimed at the weakest point of the best answer so far.", placeholder: "The question to sharpen over several rounds…", minMinutes: 360, dailyCap: 3, timeoutMs: 15 * MIN, heavy: true, first: null, deny: [], count: { label: "Rounds", min: 2, max: 4, default: 3 } },
 };
 
 /**
- * Who works on each kind, the one that does the job first at the front. Role names are the Pals (main is UltraPal); `c1-pragmatist` and `r1-rigorist`
- * are the teams of a Battle and the rounds of a Loop, which UltraPal runs. The Automations page draws them as a stack of orbs, front one on top.
+ * Who works on each kind, the one that does the job first at the front. Role names are the shinigami (main is Kira); `c1-pragmatist` and `r1-rigorist`
+ * are the teams of a Battle and the rounds of a Loop, which Kira runs. The Automations page draws them as a stack of orbs, front one on top.
  */
 export const TEAM_OF: Record<Kind, readonly string[]> = {
   task: ["main", "research", "browser", "terminal"],

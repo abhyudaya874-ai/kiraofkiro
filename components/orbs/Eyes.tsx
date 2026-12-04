@@ -2,26 +2,7 @@
 import { useEffect, useRef } from "react";
 import { REST, blinkAmount, eyeLayout, lookAt, type Look } from "./gaze";
 import { glanceEvery, moodLook, squint, type Mood } from "./mood";
-
-const IDLE_MS = 3000;
-
-/** One pointer listener for every pair of eyes on the page, however many there are. */
-const pointer = { x: 0, y: 0, at: -Infinity };
-const subs = new Set<() => void>();
-function onMove(e: PointerEvent) {
-  pointer.x = e.clientX;
-  pointer.y = e.clientY;
-  pointer.at = performance.now();
-  subs.forEach((f) => f());
-}
-function subscribe(f: () => void): () => void {
-  if (subs.size === 0) window.addEventListener("pointermove", onMove, { passive: true });
-  subs.add(f);
-  return () => {
-    subs.delete(f);
-    if (subs.size === 0) window.removeEventListener("pointermove", onMove);
-  };
-}
+import { POINTER_IDLE_MS as IDLE_MS, pointer, subscribePointer as subscribe } from "./pointer";
 
 /**
  * Two capsule eyes drawn over any round thing: they follow the pointer, look around by themselves when it rests (where depends on the mood),

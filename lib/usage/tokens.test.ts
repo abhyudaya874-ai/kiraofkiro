@@ -53,7 +53,7 @@ describe("messagesTokens", () => {
   });
 });
 
-describe("the baseline for UltraPal", () => {
+describe("the baseline for Kira", () => {
   it("is within 10% of what its real instructions measure, so a ring drawn before the first call is not a made-up number", () => {
     const real = messagesTokens([{ content: MAIN_SYSTEM }]);
     expect(Math.abs(MAIN_BASELINE_TOKENS - real) / real).toBeLessThanOrEqual(0.1);

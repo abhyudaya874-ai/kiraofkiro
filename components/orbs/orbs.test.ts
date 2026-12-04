@@ -12,7 +12,7 @@ describe("palette", () => {
     expect(new Set(looks.map((l) => (l.kind === "plain" ? l.color : ""))).size).toBe(4);
     expect(lookFor("research-1")).toMatchObject({ color: WORKER_COLOR.research });
   });
-  it("Pals and SuperPals are gradients, and each SuperPal has its own", () => {
+  it("shinigami and Rems are gradients, and each Rem has its own", () => {
     expect(lookFor("rival-1").kind).toBe("gradient");
     const a = lookFor("superpal-stripe");
     const b = lookFor("superpal-square");

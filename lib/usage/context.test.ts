@@ -14,22 +14,22 @@ describe("collectiveFor", () => {
     expect(collectiveFor(fold(agent("main", "main")))).toBeNull();
   });
 
-  it("adds up every agent, UltraPal first, each against its own window", () => {
+  it("adds up every agent, Kira first, each against its own window", () => {
     const c = collectiveFor(fold(
       agent("main", "main"), agent("browser-1", "browser"), agent("terminal-1", "terminal"),
       use("browser-1", 6000, 300), use("main", 2000, 100), use("terminal-1", 3000, 200, { window: 262_144, model: "nvidia/nemotron-3.5-lightning-30b-a3b", provider: "nvidia" }),
     ))!;
     expect(c.agents.map((a) => a.id)).toEqual(["main", "browser-1", "terminal-1"]);
-    expect(c.agents.map((a) => a.name)).toEqual(["UltraPal", "BrowserPal", "TerminalPal"]);
+    expect(c.agents.map((a) => a.name)).toEqual(["Kira", "Mello", "Mikami"]);
     expect(c.used).toBe(2100 + 6300 + 3200);
     expect(c.window).toBe(131_072 + 131_072 + 262_144);
     expect(c.spent).toBe(2100 + 6300 + 3200);
     expect(c.working).toBe(3);
-    expect(c.worst).toBe(5); // BrowserPal: 6300 of 131072
+    expect(c.worst).toBe(5); // Mello: 6300 of 131072
     expect(c.exact).toBe(true);
   });
 
-  it("moves in real time while any one agent streams, and the sum is not tied to UltraPal's call", () => {
+  it("moves in real time while any one agent streams, and the sum is not tied to Kira's call", () => {
     const base = [agent("main", "main", "ok"), agent("browser-1", "browser"), use("main", 2000, 100)] as CEvent[];
     const a = collectiveFor(fold(...base, live("browser-1", 5000, 0)))!;
     const b = collectiveFor(fold(...base, live("browser-1", 5000, 800)))!;
@@ -47,19 +47,19 @@ describe("collectiveFor", () => {
     expect(c.live).toBe(false);
     expect(c.exact).toBe(true);
     expect(c.agents.find((a) => a.id === "browser-1")).toMatchObject({ used: 5800, calls: 1, spent: 5800 });
-    expect(c.used).toBe(5800); // UltraPal is listed (it is running) but has called no model, so it adds nothing
+    expect(c.used).toBe(5800); // Kira is listed (it is running) but has called no model, so it adds nothing
   });
 
-  it("lists a Pal the moment it starts, before it has called a model, and it adds nothing to the sums", () => {
+  it("lists a shinigami the moment it starts, before it has called a model, and it adds nothing to the sums", () => {
     const step = (a: string, label: string): CEvent => ({ kind: "step", agent: a, id: label, label, state: "running" });
     const c = collectiveFor(fold(agent("main", "main"), use("main", 2000, 100), agent("browser-1", "browser"), step("browser-1", "Starting a cloud computer")))!;
     expect(c.agents.map((a) => a.id)).toEqual(["main", "browser-1"]);
-    expect(c.agents[1]).toMatchObject({ name: "BrowserPal", used: 0, window: 0, pct: 0, model: null, calls: 0, doing: "working", step: "Starting a cloud computer", live: false });
+    expect(c.agents[1]).toMatchObject({ name: "Mello", used: 0, window: 0, pct: 0, model: null, calls: 0, doing: "working", step: "Starting a cloud computer", live: false });
     expect(c.used).toBe(2100);
     expect(c.window).toBe(131_072);
     expect(c.working).toBe(2);
   });
-  it("lists a finished script Pal too, with what it did and no model", () => {
+  it("lists a finished script shinigami too, with what it did and no model", () => {
     const c = collectiveFor(fold(agent("main", "main"), use("main", 100, 10), agent("promise-1", "research", "ok"), { kind: "step", agent: "promise-1", id: "s", label: "Created the promise", state: "ok" }))!;
     expect(c.agents[1]).toMatchObject({ id: "promise-1", doing: null, model: null });
     expect(c.agents[1].tools.steps).toBe(1);
@@ -79,9 +79,9 @@ describe("collectiveFor", () => {
     expect(toolTotal(b.tools)).toBe(3);
   });
 
-  it("counts what UltraPal itself did: the Pals it sent out and the messages it sent", () => {
+  it("counts what Kira itself did: the shinigami it sent out and the messages it sent", () => {
     const c = collectiveFor(fold(
-      agent("main", "main"), { kind: "agent", id: "research-1", role: "research", title: "ResearchPal", state: "ok", parent: "main" },
+      agent("main", "main"), { kind: "agent", id: "research-1", role: "research", title: "Watari", state: "ok", parent: "main" },
       { kind: "spawn", parent: "main", child: "research-1", why: "needs sources", decision: "admitted" },
       { kind: "spawn", parent: "main", child: "browser-1", why: "too many", decision: "denied" },
       { kind: "message", id: "to-research-1", from: "main", to: "research-1", text: "find it" },

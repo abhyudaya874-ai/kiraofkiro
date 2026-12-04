@@ -9,9 +9,9 @@ export const chartTab = (id: string): string => `chart:${id}`;
 
 export type TabRef = { kind: "browser" | "terminal" | "sources" } | { kind: "file"; path: string } | { kind: "app"; name: AppArtifactName } | { kind: "agent"; id: string } | { kind: "chart"; id: string };
 
-/** The app's own screens, shown as artifacts instead of pages. UltraPal can load the same data with its `open` action. */
+/** The app's own screens, shown as artifacts instead of pages. Kira can load the same data with its `open` action. */
 export const APP_ARTIFACTS = {
-  newsroom: { title: "Newsroom", blurb: "Free and paywalled stories. Premium ones unlock for $0.01 through PromisePal." },
+  newsroom: { title: "Newsroom", blurb: "Free and paywalled stories. Premium ones unlock for $0.01 through Soichiro." },
   dashboard: { title: "Dashboard", blurb: "Every verdict the judge has computed, charted." },
   timeline: { title: "Timeline", blurb: "Promise windows on a schedule; drag one to reschedule it." },
   proctor: { title: "Proctor", blurb: "The sandbox canary: scheduled checks that open a case only on a confirmed change." },

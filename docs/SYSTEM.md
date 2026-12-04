@@ -1,8 +1,8 @@
 # System design
 
-UltraPals has two halves that never trade authority:
+Kira of Kiro has two halves that never trade authority:
 
-* **The workspace.** UltraPal and its Pals research, browse, run commands, compare rails, argue (Battle), improve (Loop) and run unattended (Automations). They may be wrong. They are allowed to be.
+* **The workspace.** Kira and its shinigami research, browse, run commands, compare rails, argue (Battle), improve (Loop) and run unattended (Automations). They may be wrong. They are allowed to be.
 * **The money path.** A payer commits an amount and an optional world condition. A pure function returns a verdict and the verdict carries its own consequence. One route performs it against the PayPal **sandbox**.
 
 The first half can *gather* and *propose*. Only the second half can *decide*, and it is a function with no network, no clock and no model.
@@ -10,7 +10,7 @@ The first half can *gather* and *propose*. Only the second half can *decide*, an
 ```mermaid
 flowchart LR
   subgraph W["Workspace (may be wrong, may be creative)"]
-    UP["UltraPal + Pals"]
+    UP["Kira + shinigami"]
     BL["Battle / Loop arena"]
     AU["Automations"]
   end
@@ -186,9 +186,9 @@ Import rules are mechanical (see the graph at the bottom of [`CODEMAP.md`](CODEM
 ## Safety posture
 
 * **Sandbox only.** A live PayPal key or `api.paypal.com` fails the build.
-* **No Pal holds a money tool.** PromisePal calls the same HTTP route a person's browser calls; it cannot compute a verdict.
+* **No shinigami holds a money tool.** Soichiro calls the same HTTP route a person's browser calls; it cannot compute a verdict.
 * **SSRF guard on every user URL**, re-checked per redirect hop (`lib/integrations/url-guard.ts`).
-* **Untrusted page text is data.** `automate` only works when the *user's own message* contains a scheduling word, so a web page cannot talk UltraPal into creating a job.
+* **Untrusted page text is data.** `automate` only works when the *user's own message* contains a scheduling word, so a web page cannot talk Kira into creating a job.
 * **Hard ceilings.** 8 automations, 12 runs per automation per 24 h, one run at a time, 8 minute timeout. Battle and Loop: 2 contests per minute per IP, 2 running at once. Automations cannot use `promise` or `automate`.
-* **Credentials never reach a model.** The scripted sandbox-buyer approval runs on the VM; the email and password are never put in a prompt. A password or code field makes BrowserPal ask for a person.
+* **Credentials never reach a model.** The scripted sandbox-buyer approval runs on the VM; the email and password are never put in a prompt. A password or code field makes Mello ask for a person.
 * **Known limits, stated plainly:** there is no login (anyone who can reach the app can use it, inside the ceilings above), Proctor state is per process, and a throwaway disk loses `.data/` on redeploy.

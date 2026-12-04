@@ -47,7 +47,7 @@ export function admitChart(spec: ChartSpec, all: readonly ChartRow[]): Admitted 
 
 /** Pure. The default chart: every row of the card, no model involved. */
 export function defaultSpec(card: ExamCard): ChartSpec {
-  return { kind: "scorecard", title: "Exam and SuperPal scorecard", why: "each bar shows what was observed against its pass line; a dashed outline means it could not be measured", rows: chartRows(card).map((r) => r.id) };
+  return { kind: "scorecard", title: "Exam and Rem scorecard", why: "each bar shows what was observed against its pass line; a dashed outline means it could not be measured", rows: chartRows(card).map((r) => r.id) };
 }
 
 export interface BarGeom {

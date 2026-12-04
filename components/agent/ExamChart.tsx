@@ -6,7 +6,7 @@ const LABEL_W = 96;
 const TONE = { BAR_MET: "var(--color-ok)", BAR_MISSED: "var(--color-bad)", NOT_MEASURABLE: "var(--color-warn)", NOT_APPLICABLE: "var(--color-fg-dim)" } as const;
 const WORD = { BAR_MET: "met", BAR_MISSED: "missed", NOT_MEASURABLE: "not measurable", NOT_APPLICABLE: "n/a" } as const;
 
-/** Observed against pass line for every exam row and SuperPal. Marks are not colour alone: solid = measured, dashed outline = could not measure. */
+/** Observed against pass line for every exam row and Rem. Marks are not colour alone: solid = measured, dashed outline = could not measure. */
 export function ExamChart({ card }: { card: ExamCard }) {
   const rows = chartRows(card);
   const spec = defaultSpec(card);

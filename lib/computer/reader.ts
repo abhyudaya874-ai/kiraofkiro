@@ -103,7 +103,7 @@ export async function* readPage(ctx: SubCtx, url: string, o: { allowBrowser?: bo
       yield { kind: "step", agent, id: `${id}-browser`, label: `Opened ${host} in the browser`, state: "error", detail: went.ok ? "the page had no readable text" : went.reason, ms: Date.now() - t0 };
 
       // The browser did not give a good answer: ask the page for its raw text from the terminal (works for JSON, docs sources, API specs).
-      const cmd = `curl -sL --max-time 20 -A 'Mozilla/5.0 UltraPals' ${shq(safe)} | head -c 80000`;
+      const cmd = `curl -sL --max-time 20 -A 'Mozilla/5.0 Kira of Kiro' ${shq(safe)} | head -c 80000`;
       const tid = `${id}-curl`;
       yield { kind: "term", agent, id: tid, command: cmd, state: "running" };
       const r = await deps.term.exec(vm.id, cmd, 40);

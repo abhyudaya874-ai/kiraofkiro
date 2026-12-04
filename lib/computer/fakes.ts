@@ -46,7 +46,8 @@ export function mkDeps(open: ReturnType<typeof scripted>["open"], patch: DepsPat
   const base = {
     appUrl: () => "https://app.test",
     model: { open, now: () => 1000, models: [{ provider: "groq" as const, model: "openai/gpt-oss-120b" }] },
-    vm: { open: async () => ok(VM), snapshot: never, goto: never, click: never, type: never, scroll: never, navigate: never, key: never, wait: never, find: never, select: never, state: never, alive: async () => true },
+    vm: { open: async () => ok(VM), snapshot: never, goto: never, click: never, type: never, scroll: never, navigate: never, key: never, wait: never, find: never, select: never, state: never, alive: async () => true, screenshot: never, camera: never },
+    caps: () => false,
     term: { exec: never, write: never, read: never, serve: never },
     search: [],
     research: async function* () { /* nothing */ },
@@ -54,6 +55,7 @@ export function mkDeps(open: ReturnType<typeof scripted>["open"], patch: DepsPat
     probes: { stripe: never, square: never, paypal: never },
     fetchPage: never,
     vision: never,
+    draw: never,
     automations: { create: async () => ({ ok: true as const, id: "auto-1" }) },
     appData: { articles: () => [], verdicts: async () => [], automations: async () => [], proctor: () => ({ schedules: [], runs: [], cases: [] }) },
   };

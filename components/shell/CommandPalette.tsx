@@ -3,9 +3,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAgent } from "@/components/agent/AgentProvider";
 import { APP_ARTIFACTS } from "@/components/agent/panel-model";
-import { IconBolt, IconBoard, IconClock, IconDollar, IconFile, IconGlobe, IconLayers, IconPlus, IconReturn, IconSearch } from "@/components/ui/icons";
+import { IconBolt, IconBoard, IconClock, IconDollar, IconFile, IconGlobe, IconLayers, IconPlus, IconReturn, IconSearch, IconSparkles } from "@/components/ui/icons";
 import { usePresent } from "@/components/ui/presence";
 import type { PublicAutomation } from "@/lib/automations/public";
+import { isShown } from "./history";
 import { matchRanges, rank } from "./palette";
 import { stateLabel } from "./recents";
 import { useRecents } from "./useRecents";
@@ -39,7 +40,9 @@ function Marked({ text, query }: { text: string; query: string }) {
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
   const { newChat, openApp, stored, openLocalFile, send } = useAgent();
-  const promises = useRecents("palette", 100);
+  const showPromises = isShown("promise");
+  const showAutos = isShown("automation");
+  const promises = useRecents("palette", 100, showPromises);
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
   const [autos, setAutos] = useState<PublicAutomation[]>([]);
@@ -52,24 +55,25 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     setSel(0);
     requestAnimationFrame(() => input.current?.focus());
     let live = true;
-    fetch("/api/automations", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d: { automations?: PublicAutomation[] } | null) => live && setAutos(d?.automations ?? [])).catch(() => undefined);
+    if (showAutos) fetch("/api/automations", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d: { automations?: PublicAutomation[] } | null) => live && setAutos(d?.automations ?? [])).catch(() => undefined);
     return () => { live = false; };
-  }, [open]);
+  }, [open, showAutos]);
 
   const go = useCallback((fn: () => void) => () => { onClose(); fn(); }, [onClose]);
   const entries = useMemo<Entry[]>(() => [
-    { id: "a-new", group: "Actions", label: "New chat", hint: "Start fresh with UltraPal", keywords: "ask conversation", Icon: IconPlus, run: go(() => { newChat(); router.push("/"); }) },
-    { id: "a-promise", group: "Actions", label: "New promise", hint: "Create a Standing Promise", keywords: "pay money form", Icon: IconDollar, run: go(() => router.push("/new")) },
-    { id: "a-auto", group: "Actions", label: "Automations", hint: "Scheduled agent runs", keywords: "schedule cron recurring", Icon: IconBolt, run: go(() => router.push("/automations")) },
+    { id: "a-new", group: "Actions", label: "New chat", hint: "Start fresh with Kira", keywords: "ask conversation", Icon: IconPlus, run: go(() => { newChat(); router.push("/"); }) },
+    ...(showPromises ? [{ id: "a-promise", group: "Actions" as const, label: "New promise", hint: "Create a Standing Promise", keywords: "pay money form", Icon: IconDollar, run: go(() => router.push("/new")) }] : []),
+    ...(showAutos ? [{ id: "a-auto", group: "Actions" as const, label: "Automations", hint: "Scheduled agent runs", keywords: "schedule cron recurring", Icon: IconBolt, run: go(() => router.push("/automations")) }] : []),
+    { id: "a-lib", group: "Actions", label: "Library", hint: "Every Kiroween winner, and hybrids of them", keywords: "winners rebuild hybrid kiroween", Icon: IconSparkles, run: go(() => router.push("/library")) },
     { id: "a-art", group: "Actions", label: "Artifacts", hint: "Files and app screens", keywords: "gallery files csv", Icon: IconLayers, run: go(() => router.push("/artifacts")) },
     ...(Object.keys(APP_ARTIFACTS) as (keyof typeof APP_ARTIFACTS)[]).map((n): Entry => ({ id: `app-${n}`, group: "Artifacts", label: `Open ${APP_ARTIFACTS[n].title}`, hint: APP_ARTIFACTS[n].blurb, keywords: n, Icon: n === "newsroom" ? IconGlobe : n === "timeline" ? IconClock : n === "dashboard" ? IconBoard : IconBolt, run: go(() => { openApp(n); router.push("/"); }) })),
     ...(promises ?? []).map((p): Entry => ({ id: `p-${p.id}`, group: "Promises", label: p.title, hint: stateLabel(p.state), keywords: p.state, Icon: IconDollar, run: go(() => router.push(`/p?id=${p.id}`)) })),
     ...autos.map((a): Entry => ({ id: `au-${a.id}`, group: "Automations", label: a.name, hint: a.scheduleText, keywords: a.prompt, Icon: IconBolt, run: go(() => router.push("/automations")) })),
     ...stored.slice(0, 40).map((f): Entry => ({ id: `f-${f.source}-${f.from ?? ""}-${f.path}`, group: "Files", label: f.path.replace(/^\/workspace\/(artifacts\/)?/, ""), hint: f.source === "automation" ? `Automation: ${f.from ?? ""}` : "Chat", Icon: IconFile, run: go(() => { openLocalFile(f.path, f.content); router.push("/"); }) })),
-  ], [promises, autos, stored, router, newChat, openApp, openLocalFile, go]);
+  ], [promises, autos, stored, router, newChat, openApp, openLocalFile, go, showPromises, showAutos]);
 
   const results = useMemo(() => rank(q, entries, 40), [q, entries]);
-  const asChat = q.trim().length >= 2 ? { id: "ask", label: `Ask UltraPal: ${q.trim()}`, run: go(() => { router.push("/"); void send(q.trim()); }) } : null;
+  const asChat = q.trim().length >= 2 ? { id: "ask", label: `Ask Kira: ${q.trim()}`, run: go(() => { router.push("/"); void send(q.trim()); }) } : null;
   const total = results.length + (asChat ? 1 : 0);
   useEffect(() => { setSel(0); }, [q]);
   useEffect(() => { list.current?.querySelector<HTMLElement>(`[data-idx="${sel}"]`)?.scrollIntoView({ block: "nearest" }); }, [sel]);
@@ -87,7 +91,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             ref={input}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search promises, automations, files, or jump to a page…"
+            placeholder="Search files and artifacts, or jump to a page…"
             aria-label="Search"
             aria-controls="palette-list"
             role="combobox"

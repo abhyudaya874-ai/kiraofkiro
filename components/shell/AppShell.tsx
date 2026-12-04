@@ -2,7 +2,9 @@
 import { createContext, Suspense, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AgentPanel } from "@/components/agent/AgentPanel";
-import { AgentProvider } from "@/components/agent/AgentProvider";
+import { AgentProvider, useAgent } from "@/components/agent/AgentProvider";
+import { realmFor, realmImage } from "@/components/orbs/realms";
+import { PactScene } from "@/components/orbs/Pact";
 import { SelectionPopover } from "@/components/agent/SelectionPopover";
 import { BrowserPip } from "@/components/agent/BrowserPip";
 import { ArtifactPanel } from "@/components/agent/ArtifactPanel";
@@ -14,6 +16,18 @@ import { Sidebar } from "./Sidebar";
 
 const ShellCtx = createContext<{ openSidebar: () => void; openPalette: () => void }>({ openSidebar: () => {}, openPalette: () => {} });
 export const useShell = () => useContext(ShellCtx);
+
+/** The main panel, with the realm the latest run is in as its backdrop (components/orbs/realms.ts). */
+function RealmMain({ home, children }: { home: boolean; children: React.ReactNode }) {
+  const { runs, mode } = useAgent();
+  const realm = realmFor(runs.at(-1), mode.kind);
+  return (
+    <div className={`relative min-h-0 min-w-0 flex-1 ${home ? "shell-bg" : "shell-bg-dim"}`} data-testid="shell-main" data-realm={realm} style={{ ["--realm" as string]: realmImage(realm) }}>
+      {children}
+      <PactScene />
+    </div>
+  );
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [drawer, setDrawer] = useState(false);
@@ -42,9 +56,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <aside data-testid="shell-sidebar" {...left.attrs} className={`slide-w fixed inset-y-0 left-0 z-50 w-[272px] sidebar-art transition-transform duration-[160ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:relative lg:translate-x-0 ${drawer ? "translate-x-0" : "-translate-x-full"}`}>
           <div className="slide-in h-full"><Suspense fallback={null}><Sidebar onCollapse={() => left.setCollapsed(true)} /></Suspense></div>
         </aside>
-        <Rail title="UltraPals" side="left" open={left.collapsed} ready={left.ready} onOpen={() => left.setCollapsed(false)} />
+        <Rail title="Kira of Kiro" side="left" open={left.collapsed} ready={left.ready} onOpen={() => left.setCollapsed(false)} />
         <ResizeHandle r={left} label="sidebar" side="left" />
-        <div className={`relative min-h-0 min-w-0 flex-1 ${home ? "shell-bg" : "shell-bg-dim"}`} data-testid="shell-main">{children}{!home && <ArtifactPanel docked={false} />}<Stage /></div>
+        <RealmMain home={home}>{children}{!home && <ArtifactPanel docked={false} />}<Stage /></RealmMain>
         {home ? <ArtifactPanel docked /> : <AgentPanel />}
       </div>
       <CommandPalette open={palette} onClose={() => setPalette(false)} />

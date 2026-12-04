@@ -49,7 +49,7 @@ export function putFile(files: Readonly<Record<string, string>>, path: string, c
 
 /**
  * Writes a file into the conversation's workspace and shows it ("Created sources.csv +12 -0"). It is kept in the session so later
- * prompts can read it, and mirrored into the cloud computer when one is already running so TerminalPal can use it too. Best effort:
+ * prompts can read it, and mirrored into the cloud computer when one is already running so Mikami can use it too. Best effort:
  * a mirror failure never loses the file.
  */
 export async function* writeArtifact(ctx: SubCtx, name: string, content: string): AsyncGenerator<CEvent, boolean> {

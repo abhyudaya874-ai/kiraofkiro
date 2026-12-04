@@ -27,9 +27,9 @@ describe("images in the request", () => {
     ["no name", { ...img, name: "" }],
   ])("refuses %s", (_n, v) => expect(ImageIn.safeParse(v).success).toBe(false));
 
-  it("allows at most three pictures per message", () => {
-    expect(AgentBody.safeParse({ message: "hello", images: [img, img, img] }).success).toBe(true);
-    expect(AgentBody.safeParse({ message: "hello", images: [img, img, img, img] }).success).toBe(false);
+  it("allows at most four pictures per message (two screenshots of each app in the two-box composer)", () => {
+    expect(AgentBody.safeParse({ message: "hello", images: [img, img, img, img] }).success).toBe(true);
+    expect(AgentBody.safeParse({ message: "hello", images: [img, img, img, img, img] }).success).toBe(false);
   });
   it("a body without images or a model is still valid (older clients)", () => {
     const r = AgentBody.safeParse({ message: "hello" });

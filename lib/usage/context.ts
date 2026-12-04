@@ -5,13 +5,13 @@ import { percentOf } from "./tokens";
 
 /** What one agent has done besides thinking: the work whose results land in a later prompt. */
 export interface ToolTally {
-  /** Steps it took: for BrowserPal each click, scroll or read; for the rest, its numbered steps. */
+  /** Steps it took: for Mello each click, scroll or read; for the rest, its numbered steps. */
   steps: number;
   commands: number;
   files: number;
   searches: number;
   pages: number;
-  /** Pals it sent out (a refused spawn does not count). */
+  /** Shinigami it sent out (a refused spawn does not count). */
   spawned: number;
   /** Messages it sent to another agent: its briefs and its reports. */
   messages: number;
@@ -20,10 +20,10 @@ export interface ToolTally {
 /** One agent's share of the context in use: the latest model call it made, its window, and what it did around that call. */
 export interface AgentLoad {
   id: string;
-  /** "UltraPal", "BrowserPal", "TerminalPal" ... */
+  /** "Kira", "Mello", "Mikami" ... */
   name: string;
   state: "running" | "ok" | "error" | null;
-  /** The model of its latest call, null when it has made none (a script, or a Pal that has only just started). */
+  /** The model of its latest call, null when it has made none (a script, or a shinigami that has only just started). */
   model: string | null;
   provider: string | null;
   /** What its latest call holds: the prompt it was given plus the reply (live while it streams). */
@@ -51,7 +51,7 @@ export interface AgentLoad {
 
 /** Every agent of one run, added up. */
 export interface Collective {
-  /** The agent that spoke first (UltraPal) leads; the others follow in the order they appeared. */
+  /** The agent that spoke first (Kira) leads; the others follow in the order they appeared. */
   agents: AgentLoad[];
   /** Tokens in use across all agents right now, and the combined size of their windows. */
   used: number;
@@ -73,7 +73,7 @@ export interface Collective {
 export const toolTotal = (t: ToolTally): number => t.steps + t.commands + t.files + t.searches + t.pages + t.spawned + t.messages;
 
 /**
- * Pure. The context in use across every agent of a run: UltraPal, each Pal it sent out, and the Pals they sent out in turn. An agent counts once it has made
+ * Pure. The context in use across every agent of a run: Kira, each shinigami it sent out, and the shinigami they sent out in turn. An agent counts once it has made
  * a model call (or has one running), at the size of its latest call, against the smallest window among the models it has been on. Agents are not summed into one window by pretending they share it: `used` and `window` are
  * both sums, and `worst` says how full the fullest single agent is. Null when nothing has called a model yet.
  */
@@ -95,8 +95,8 @@ export function collectiveFor(run: Run | undefined, nameOf: (id: string) => stri
     };
     const step = row?.state === "running" ? ([...row.steps].reverse().find((x) => x.state === "running")?.label ?? null) : null;
     if (!note) {
-      // An agent that has not called a model yet (BrowserPal starting its cloud computer, a script) is on the list at once, with nothing in use and no window of its own,
-      // so a Pal that was just sent out shows up the moment it starts and adds nothing to the sums.
+      // An agent that has not called a model yet (Mello starting its cloud computer, a script) is on the list at once, with nothing in use and no window of its own,
+      // so a shinigami that was just sent out shows up the moment it starts and adds nothing to the sums.
       agents.push({
         id, name: nameOf(id), state: row?.state ?? null, model: null, provider: null, used: 0, window: 0, pct: 0, prompt: 0, completion: 0, exact: true, live: false,
         doing: row?.state === "running" ? "working" : null, step, calls: 0, spent: 0, tools,

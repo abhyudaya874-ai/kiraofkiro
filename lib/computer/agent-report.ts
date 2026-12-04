@@ -17,7 +17,7 @@ export interface PageRow {
  */
 export interface AgentReport {
   agent: AgentRow;
-  /** What UltraPal (or the Pal above it) asked this agent to do, word for word. */
+  /** What Kira (or the shinigami above it) asked this agent to do, word for word. */
   task: string | null;
   /** What it handed back. */
   result: string | null;
@@ -113,5 +113,5 @@ export const modelName = (m: Pick<ModelUse, "model" | "provider">): string => `$
 /** Pure. What to say where the models would be listed when there are none. */
 export function noModelsNote(r: AgentReport): string {
   if (r.thinking || (r.agent.state === "running" && r.calls === 0)) return "Waiting for its first model call.";
-  return r.agent.reasoning ? "No model call was counted for this agent." : "No model call. This Pal worked as a script.";
+  return r.agent.reasoning ? "No model call was counted for this agent." : "No model call. This shinigami worked as a script.";
 }

@@ -6,6 +6,7 @@ import { computeVerdict, type Verdict, type VerdictInput } from "@/lib/verdict";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 300; // the same in every route handler, so Vercel bundles them into one function that shares memory (docs/DECISIONS.md O83); Hobby's limit
 
 /**
  * Read-only. Loads the stored verdict event (it contains the full input), recomputes with the SAME pure function,

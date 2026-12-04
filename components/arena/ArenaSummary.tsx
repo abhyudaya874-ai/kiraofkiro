@@ -1,7 +1,6 @@
 "use client";
 import { useAgent } from "@/components/agent/AgentProvider";
 import { FlatOrb } from "@/components/orbs/Orbs";
-import { lookFor } from "@/components/orbs/palette";
 import { progressOf } from "@/lib/arena/view";
 import type { Run } from "@/lib/computer/run";
 
@@ -17,7 +16,7 @@ export function ArenaSummary({ run }: { run: Run }) {
     <button type="button" onClick={() => openStage(run.id)} aria-pressed={open} data-testid="arena-summary"
       className="press flex w-full items-center gap-4 rounded-card border border-line bg-surface px-4 py-3.5 text-left transition-colors hover:border-dock-line">
       <span className="flex -space-x-2" aria-hidden>
-        {a.contenders.slice(0, 6).map((c) => <span key={c.info.id} className="rounded-full ring-2 ring-surface"><FlatOrb size={26} look={lookFor(c.info.id, "battle")} interactive={false} mood={c.state === "error" ? "error" : "idle"} /></span>)}
+        {a.contenders.slice(0, 6).map((c) => <span key={c.info.id} className="rounded-full ring-2 ring-surface"><FlatOrb size={26} who={c.info.id} role="battle" interactive={false} mood={c.state === "error" ? "error" : "idle"} /></span>)}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[14px] font-medium text-fg">{a.mode === "battle" ? "Battle" : "Loop"} · {a.contenders.length}{a.adaptive && a.phase !== "done" ? ` of up to ${a.max}` : ""} {a.mode === "battle" ? "teams" : "rounds"}</span>

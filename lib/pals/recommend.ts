@@ -2,7 +2,7 @@ import { z } from "zod";
 import { extractJson } from "@/lib/browse/actions";
 import type { SituationCard } from "./situation";
 
-/** Case Desk applied to SituationPal. There is no REJECT: turning a recommendation down is a human act. */
+/** Case Desk applied to Matsuda. There is no REJECT: turning a recommendation down is a human act. */
 export const OUTCOMES = ["APPROVE", "HOLD", "FLAG"] as const;
 export type Outcome = (typeof OUTCOMES)[number];
 export const REASONS = ["SEPARATED", "BAND_OVERLAP", "LOW_KNOWN", "LOW_FIT", "NO_EVIDENCE", "DEFAULT_NEEDS", "CONFLICT", "SANDBOX_FAIL", "BLIND_DISAGREES", "BLIND_UNAVAILABLE"] as const;

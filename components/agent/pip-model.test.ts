@@ -7,9 +7,9 @@ const run = (...e: CEvent[]) => e.reduce(applyCEvent, newRun("r", "p"));
 const step = (agent: string, id: string, label: string, state: "running" | "ok" | "error" = "ok"): CEvent => ({ kind: "step", agent, id, label, state });
 
 describe("recentBrowserActions", () => {
-  it("lists a BrowserPal's steps and the reader's browser steps, newest last, capped", () => {
+  it("lists a Mello's steps and the reader's browser steps, newest last, capped", () => {
     const r = run(
-      { kind: "agent", id: "browser-1", role: "browser", title: "BrowserPal", state: "running" },
+      { kind: "agent", id: "browser-1", role: "browser", title: "Mello", state: "running" },
       step("browser-1", "s1", "Go to checkout"), step("browser-1", "s2", "Click Pay"), step("browser-1", "s3", "Type email"), step("browser-1", "s4", "Click Next"),
       step("superpal-stripe", "read-x-browser", "Opened stripe.com in the browser"),
       step("terminal-1", "s1", "ls"),

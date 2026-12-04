@@ -1,0 +1,130 @@
+{
+  "light": {
+    "name": "Light", "kind": "human", "accent": "#b8282a",
+    "motion": { "travel": 0.55, "lag": 0.16, "blink": "normal" },
+    "eyes": [
+      { "x": 0.385, "y": 0.525, "w": 0.052, "h": 0.12, "tilt": 6, "kind": "capsule", "fill": "#0b0c0e", "glint": "#e0454a" },
+      { "x": 0.615, "y": 0.525, "w": 0.052, "h": 0.12, "tilt": -6, "kind": "capsule", "fill": "#0b0c0e", "glint": "#e0454a" }
+    ]
+  },
+  "l": {
+    "name": "L", "kind": "human", "accent": "#b9b4d6",
+    "motion": { "travel": 0.5, "lag": 0.08, "blink": "slow", "rest": { "x": 0, "y": -0.25 } },
+    "eyes": [
+      { "x": 0.375, "y": 0.56, "w": 0.075, "h": 0.115, "kind": "capsule", "fill": "#0b0c0e", "glint": "#f4efea", "under": "#3a3c48" },
+      { "x": 0.625, "y": 0.56, "w": 0.075, "h": 0.115, "kind": "capsule", "fill": "#0b0c0e", "glint": "#f4efea", "under": "#3a3c48" }
+    ]
+  },
+  "misa": {
+    "name": "Misa", "kind": "human", "accent": "#e58bb0",
+    "motion": { "travel": 0.6, "lag": 0.24, "blink": "fast" },
+    "eyes": [
+      { "x": 0.38, "y": 0.505, "w": 0.07, "h": 0.12, "kind": "capsule", "fill": "#0b0c0e", "glint": "#ffffff", "glow": "#ff5c8a" },
+      { "x": 0.62, "y": 0.505, "w": 0.07, "h": 0.12, "kind": "capsule", "fill": "#0b0c0e", "glint": "#ffffff", "glow": "#ff5c8a" }
+    ]
+  },
+  "near": {
+    "name": "Near", "kind": "human", "accent": "#bfd3ea",
+    "motion": { "travel": 0.35, "lag": 0.06, "blink": "slow" },
+    "eyes": [
+      { "x": 0.395, "y": 0.5, "w": 0.055, "h": 0.085, "kind": "capsule", "fill": "#0b0c0e", "glint": "#ffffff" },
+      { "x": 0.605, "y": 0.5, "w": 0.055, "h": 0.085, "kind": "capsule", "fill": "#0b0c0e", "glint": "#ffffff" }
+    ]
+  },
+  "mello": {
+    "name": "Mello", "kind": "human", "accent": "#e4572e",
+    "motion": { "travel": 0.55, "lag": 0.22, "blink": "normal" },
+    "eyes": [
+      { "x": 0.39, "y": 0.48, "w": 0.05, "h": 0.105, "tilt": 12, "kind": "capsule", "fill": "#0b0c0e", "glint": "#ffb08a", "scale": 0.92 },
+      { "x": 0.61, "y": 0.48, "w": 0.05, "h": 0.105, "tilt": -12, "kind": "capsule", "fill": "#0b0c0e", "glint": "#ffb08a" }
+    ]
+  },
+  "watari": {
+    "name": "Watari", "kind": "human", "accent": "#c9a85b",
+    "motion": { "travel": 0.35, "lag": 0.07, "blink": "slow", "rest": { "x": 0.15, "y": -0.2 } },
+    "eyes": [
+      { "x": 0.405, "y": 0.43, "w": 0.045, "h": 0.07, "kind": "capsule", "fill": "#0b0c0e", "glint": "#ffffff" },
+      { "x": 0.595, "y": 0.43, "w": 0.045, "h": 0.07, "kind": "capsule", "fill": "#0b0c0e", "glint": "#ffffff" }
+    ]
+  },
+  "matsuda": {
+    "name": "Matsuda", "kind": "human", "accent": "#f7d56b",
+    "motion": { "travel": 0.65, "lag": 0.26, "blink": "fast" },
+    "eyes": [
+      { "x": 0.385, "y": 0.535, "w": 0.06, "h": 0.115, "kind": "capsule", "fill": "#0b0c0e", "glint": "#ffffff" },
+      { "x": 0.615, "y": 0.535, "w": 0.06, "h": 0.115, "kind": "capsule", "fill": "#0b0c0e", "glint": "#ffffff", "scale": 1.1 }
+    ]
+  },
+  "soichiro": {
+    "name": "Soichiro", "kind": "human", "accent": "#a8b7c9",
+    "motion": { "travel": 0.35, "lag": 0.08, "blink": "normal", "squint": 0.25 },
+    "overlay": "glasses",
+    "eyes": [
+      { "x": 0.395, "y": 0.43, "w": 0.05, "h": 0.085, "kind": "capsule", "fill": "#0b0c0e", "glint": "#ffffff" },
+      { "x": 0.605, "y": 0.43, "w": 0.05, "h": 0.085, "kind": "capsule", "fill": "#0b0c0e", "glint": "#ffffff" }
+    ]
+  },
+  "mikami": {
+    "name": "Mikami", "kind": "human", "accent": "#8e99a6",
+    "motion": { "travel": 0.4, "lag": 0.3, "blink": "never" },
+    "eyes": [
+      { "x": 0.395, "y": 0.505, "w": 0.042, "h": 0.115, "kind": "capsule", "fill": "#0b0c0e", "glint": "#c2243a" },
+      { "x": 0.605, "y": 0.505, "w": 0.042, "h": 0.115, "kind": "capsule", "fill": "#0b0c0e", "glint": "#c2243a" }
+    ]
+  },
+  "ryuk": {
+    "name": "Ryuk", "kind": "shinigami", "accent": "#d6c24a",
+    "motion": { "travel": 0.55, "lag": 0.06, "blink": "slow" },
+    "eyes": [
+      { "x": 0.36, "y": 0.49, "w": 0.15, "h": 0.15, "kind": "round", "fill": "#e2cf4e", "ring": "#1d1f2c", "pupil": "#b8282a", "pupilSize": 0.34 },
+      { "x": 0.64, "y": 0.49, "w": 0.15, "h": 0.15, "kind": "round", "fill": "#e2cf4e", "ring": "#1d1f2c", "pupil": "#b8282a", "pupilSize": 0.34 }
+    ]
+  },
+  "rem": {
+    "name": "Rem", "kind": "shinigami", "accent": "#e4c23a",
+    "motion": { "travel": 0.45, "lag": 0.07, "blink": "slow" },
+    "eyes": [
+      { "x": 0.57, "y": 0.47, "w": 0.12, "h": 0.08, "tilt": -8, "kind": "round", "fill": "#e9c63c", "ring": "#2a2830", "pupil": "#141218", "pupilSize": 0.42 }
+    ]
+  },
+  "gelus": {
+    "name": "Gelus", "kind": "shinigami", "accent": "#e4d23b",
+    "motion": { "travel": 0.5, "lag": 0.05, "blink": "slow" },
+    "eyes": [
+      { "x": 0.36, "y": 0.47, "w": 0.1, "h": 0.1, "kind": "hole", "fill": "#0b0c0e", "ring": "#151519" },
+      { "x": 0.65, "y": 0.46, "w": 0.2, "h": 0.2, "kind": "round", "fill": "#e4d23b", "ring": "#151519", "pupil": "#111114", "pupilSize": 0.18 }
+    ]
+  },
+  "sidoh": {
+    "name": "Sidoh", "kind": "shinigami", "accent": "#c0302a",
+    "motion": { "travel": 0.6, "lag": 0.3, "blink": "fast", "jitter": 0.18, "shy": true },
+    "eyes": [
+      { "x": 0.41, "y": 0.4, "w": 0.075, "h": 0.075, "kind": "round", "fill": "#d23a30", "ring": "#3a1210", "pupil": "#1a0606", "pupilSize": 0.4 },
+      { "x": 0.59, "y": 0.4, "w": 0.075, "h": 0.075, "kind": "round", "fill": "#d23a30", "ring": "#3a1210", "pupil": "#1a0606", "pupilSize": 0.4 }
+    ]
+  },
+  "king": {
+    "name": "Shinigami King", "kind": "shinigami", "accent": "#e0452e",
+    "motion": { "travel": 0.25, "lag": 0.03, "blink": "never", "pulse": true },
+    "eyes": [
+      { "x": 0.4, "y": 0.43, "w": 0.13, "h": 0.12, "kind": "socket", "fill": "#140608", "glow": "#e0452e" },
+      { "x": 0.6, "y": 0.43, "w": 0.13, "h": 0.12, "kind": "socket", "fill": "#140608", "glow": "#e0452e" }
+    ]
+  },
+  "armonia": {
+    "name": "Armonia Justin Beyondormason", "kind": "shinigami", "accent": "#e8f0f4",
+    "motion": { "travel": 0.4, "lag": 0.1, "blink": "never" },
+    "eyes": [
+      { "x": 0.37, "y": 0.44, "w": 0.11, "h": 0.12, "kind": "gem", "fill": "#dfe9ee", "ring": "#6b5a22" },
+      { "x": 0.63, "y": 0.44, "w": 0.11, "h": 0.12, "kind": "gem", "fill": "#dfe9ee", "ring": "#6b5a22" }
+    ]
+  },
+  "masses": {
+    "name": "Shinigami", "kind": "shinigami", "accent": "#b8bcc4",
+    "motion": { "travel": 0.45, "lag": 0.09, "blink": "normal" },
+    "eyes": [
+      { "x": 0.385, "y": 0.42, "w": 0.085, "h": 0.085, "kind": "round", "fill": "#c9b85a", "ring": "#1a1a1c", "pupil": "#141414", "pupilSize": 0.36 },
+      { "x": 0.615, "y": 0.42, "w": 0.085, "h": 0.085, "kind": "round", "fill": "#c9b85a", "ring": "#1a1a1c", "pupil": "#141414", "pupilSize": 0.36 }
+    ]
+  }
+}

@@ -16,7 +16,7 @@ describe("fitWithin", () => {
 describe("refuseFile", () => {
   const ok = { type: "image/png", size: 1000, name: "a.png" };
   it("accepts a normal image", () => expect(refuseFile(ok, 0)).toBeNull());
-  it("refuses a fourth image", () => expect(refuseFile(ok, MAX_IMAGES)).toMatch(/At most 3/));
+  it("refuses one image past the cap", () => expect(refuseFile(ok, MAX_IMAGES)).toMatch(new RegExp(`At most ${MAX_IMAGES}`)));
   it.each(["application/pdf", "image/svg+xml", "text/plain", ""])("refuses type %j", (type) => expect(refuseFile({ ...ok, type }, 0)).toMatch(/not a PNG/));
   it("refuses a huge original", () => expect(refuseFile({ ...ok, size: MAX_ORIGINAL_BYTES + 1 }, 0)).toMatch(/15 MB/));
 });

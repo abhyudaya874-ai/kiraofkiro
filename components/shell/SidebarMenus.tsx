@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { useDismiss } from "@/components/thread/Dock";
 import { IconCheck, IconChevronRight, IconExternal, IconLink, IconMore, IconPencil, IconPin, IconSort, IconTrash } from "@/components/ui/icons";
-import { GROUPS, HKINDS, HKIND_INFO, SORTS, type GroupBy, type HKind, type HistoryPrefs, type SortBy } from "./history";
+import { GROUPS, HKIND_INFO, SHOWN_KINDS, SORTS, type GroupBy, type HKind, type HistoryPrefs, type SortBy } from "./history";
 
 const PANEL = "pop-in-down absolute z-40 rounded-xl border border-line bg-surface p-1 shadow-2xl";
 const ITEM = "press flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] text-fg-muted hover:bg-surface-2 hover:text-fg";
@@ -48,7 +48,7 @@ export function SortGroupMenu({ prefs, onChange }: { prefs: HistoryPrefs; onChan
 
 /** Which kinds of history to show. "All" clears the choice; the others add and remove themselves, so two or three kinds can be shown together. */
 export function KindChips({ kinds, counts, onToggle, onClear }: { kinds: readonly HKind[]; counts: Record<HKind, number>; onToggle: (k: HKind) => void; onClear: () => void }) {
-  const present = HKINDS.filter((k) => counts[k] > 0 || kinds.includes(k));
+  const present = SHOWN_KINDS.filter((k) => counts[k] > 0 || kinds.includes(k));
   if (present.length < 2 && kinds.length === 0) return null; // one kind is no choice
   const chip = (on: boolean) => `press h-6 shrink-0 rounded-full border px-2.5 text-[12px] ${on ? "border-blood bg-blood text-fg" : "border-line text-fg-muted hover:bg-surface-2 hover:text-fg"}`;
   return (

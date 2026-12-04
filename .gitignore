@@ -8,6 +8,8 @@ node_modules
 .devin/hook-debug.log
 *.tsbuildinfo
 next-env.d.ts
+/*.zip
+.vercel
 .data
 
 .vitest/

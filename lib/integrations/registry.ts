@@ -26,7 +26,7 @@ const CAPABILITIES: Record<CapabilityId, Capability> = {
   gemini: { on: (e) => e.CAP_GEMINI && !!e.GEMINI_API_KEY, note: "Google AI Studio free-tier models (Gemini 3 Flash, Flash-Lite) in the rotation and for reading pictures; off = other providers" },
   tavily: { on: (e) => e.CAP_TAVILY && !!e.TAVILY_API_KEY, note: "web search with snippets; off = Exa only" },
   webfetch: { on: () => true, note: "plain server-side page reads (SSRF-guarded); no key needed; failure falls back to the live browser, then the terminal" },
-  stripe: { on: (e) => e.CAP_STRIPE && !!e.STRIPE_SANDBOX_KEY?.startsWith("sk_test_"), note: "Stripe TEST-mode probes for SituationPal; a live key is refused; off = rows are NOT_MEASURABLE" },
+  stripe: { on: (e) => e.CAP_STRIPE && !!e.STRIPE_SANDBOX_KEY?.startsWith("sk_test_"), note: "Stripe TEST-mode probes for Matsuda; a live key is refused; off = rows are NOT_MEASURABLE" },
   square: { on: (e) => e.CAP_SQUARE && !!e.SQUARE_SANDBOX_KEY, note: "Square SANDBOX probes (host is hard-coded to the sandbox); off = rows are NOT_MEASURABLE" },
   exa: { on: (e) => e.CAP_EXA && !!e.EXA_API_KEY, note: "semantic web search with highlights; off = Tavily only" },
 };

@@ -309,8 +309,8 @@ export const castHeight = (): number => stageHeight() + CAPTION_H;
 
 /* ───────────────────────────── The line under the preview ───────────────────────────── */
 
-/** Pure. The title: UltraPal (one agent) in chat, and UltraPals (the team) with the mode in Battle and Loop. */
-export const heroTitle = (mode: ArenaMode, name: string): string => (mode.kind === "chat" ? name : `${name}s ${MODE_INFO[mode.kind].title}`);
+/** Pure. The title: the lead's name in chat, and whose contest it is ("Kira's Battle", "Kira's Loop") in Battle and Loop. */
+export const heroTitle = (mode: ArenaMode, name: string): string => (mode.kind === "chat" ? name : `${name}'s ${MODE_INFO[mode.kind].title}`);
 
 /** Pure. The sentence under the title: in chat the normal line, in Battle and Loop what the mode does with the number that is picked. */
 export function heroLine(mode: ArenaMode, chat: string): string {

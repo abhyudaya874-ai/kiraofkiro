@@ -150,7 +150,7 @@ describe("main agent near the end of its time", () => {
     expect(ev.filter((e) => e.kind === "answer").map((e) => (e.kind === "answer" ? e.delta : "")).join("")).toBe("Fees are 4.4% [1].");
     expect(ev.at(-1)).toMatchObject({ kind: "done" });
   });
-  it("stops the Pal at work when stopWork fires, and the planner answers with what it has", async () => {
+  it("stops the shinigami at work when stopWork fires, and the planner answers with what it has", async () => {
     const stop = new AbortController();
     const model = scripted(['{"action":"delegate","agent":"research","task":"look up the fees"}', '{"action":"answer","text":"Out of time: fees unknown."}']);
     let seen: AbortSignal | undefined;

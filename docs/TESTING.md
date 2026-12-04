@@ -30,7 +30,7 @@ A failing invariant names the line. The script says "do NOT edit this script to 
 | `lib/arena` | 15 | 435 | plan validation, personas, blind judge scrubbing, bracket and byes, the duel arithmetic, loop stopping and round diffs, and the home-screen mode preview (real bracket and duel with stand-in scores, the bracket as a tree, every beat of both tapes, captions short enough to read) |
 | `lib/automations` | 8 | 253 | the eight kinds, per-kind ceilings, schedules, the "time word" gate, the page-watch parser |
 | `components/agent` | 13 | 205 | markdown and citations, the paced display queue, panel and tab model, image prep, suggestions |
-| `lib/pals` | 14 | 176 | cite-or-die verifiers, the ladder and the seal, SuperPal bars, Case Desk grids, `NOT_MEASURABLE` |
+| `lib/pals` | 14 | 176 | cite-or-die verifiers, the ladder and the seal, Rem bars, Case Desk grids, `NOT_MEASURABLE` |
 | `lib/browse` | 4 | 135 | page snapshots, the SSRF guard, reading pages safely |
 | `lib/charts` | 3 | 116 | 22 chart types picked and fitted from table shape |
 | `components/shell`, `thread`, `orbs`, `arena`, `charts`, `ui`, `studio` | 17 | 376 | sidebar and palette logic, auto-scroll (`stick.ts`), effort themes, hover-card placement, the AG Studio chat adapter, the mode preview geometry (orb layout for 2 to 6, fighter poses, the knockout tree and which of its lines are lit, the Loop ring and baton) |
@@ -55,7 +55,7 @@ A test that cannot fail is decoration. For the two behaviours behind the "stuck 
 
 Some failures only show in a real browser against real free-tier providers. We drove headless Chromium over the DevTools protocol and compared what the page showed with what the server sent:
 
-* **Context ring vs event stream.** In a chat that sent out three Pals, the ring's token total equalled the sum of each agent's latest call from the wire at every 300 ms sample (longest mismatch 0.0 s). Before the fixes it fell silent for up to 75 s while a model was slow to answer and its window swung between 131K and 1.4M as the model rotation changed.
+* **Context ring vs event stream.** In a chat that sent out three shinigami, the ring's token total equalled the sum of each agent's latest call from the wire at every 300 ms sample (longest mismatch 0.0 s). Before the fixes it fell silent for up to 75 s while a model was slow to answer and its window swung between 131K and 1.4M as the model rotation changed.
 * **The popover while text streams.** Opening the card during a run and logging every scroll, focus and pointer event showed the old code closing it on the thread's auto-scroll. After the fix it stayed open for the whole run in three separate runs.
 * **Battle and Loop rings.** A 2-team Battle showed one ring per team plus a ring for the judge and writer; a 2-round Loop showed one per round.
 * **No console errors** in any of those runs.

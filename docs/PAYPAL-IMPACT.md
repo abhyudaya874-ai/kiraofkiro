@@ -70,7 +70,7 @@ A conservative planning case is `s = 5%`, `k = 10%`: **about $78M a year of reta
 | "Could not see" is WAIT, never RELEASE | No money moves on a blind spot | captures/refunds with missing evidence (target: zero) |
 | Evidence is frozen before the verdict | The record a dispute needs already exists | time to assemble evidence for a disputed capture |
 | Deal exam with a seal (SEALED / CONDITIONAL / REFUSED) | Weak deal designs are caught before they ship | share of designs refused or conditioned before launch |
-| SuperPals put PayPal's capabilities next to eight rivals, with sources | Integrators see where PayPal wins and loses, on the record | rows where PayPal meets the bar; rows that become roadmap items |
+| Rems put PayPal's capabilities next to eight rivals, with sources | Integrators see where PayPal wins and loses, on the record | rows where PayPal meets the bar; rows that become roadmap items |
 | Battle / Loop make agents earn an answer | Higher-quality research per run, with the disagreement visible | judge score vs single-agent baseline on the same questions |
 | Automations with hard ceilings | Unattended agent work is safe enough to leave on | unattended runs completed vs blocked |
 

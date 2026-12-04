@@ -55,7 +55,7 @@ describe("sigOf", () => {
 
 describe("trimRun: what is kept of a run", () => {
   const withWork = () => done("q", "The answer [1].",
-    { kind: "agent", id: "terminal-1", role: "terminal", title: "TerminalPal", state: "ok" },
+    { kind: "agent", id: "terminal-1", role: "terminal", title: "Mikami", state: "ok" },
     { kind: "reasoning", agent: "terminal-1", delta: big(5000) },
     { kind: "term", agent: "terminal-1", id: "t", command: "ls", state: "ok", out: big(5000) },
     { kind: "file", agent: "terminal-1", id: "f", path: "/workspace/a.md", created: true, adds: 1, removes: 0, preview: big(5000), mode: "write" },

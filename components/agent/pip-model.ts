@@ -9,7 +9,7 @@ export interface PipAction {
 }
 
 /**
- * Pure. The latest things the live browser did, for the corner player's ticker: every step of a BrowserPal, plus the "Opening <site> in the
+ * Pure. The latest things the live browser did, for the corner player's ticker: every step of a Mello, plus the "Opening <site> in the
  * browser" steps readers take. Newest last. Taken from the most recent run that used the browser, so an old run does not linger.
  */
 export function recentBrowserActions(runs: readonly Run[], n: number): PipAction[] {

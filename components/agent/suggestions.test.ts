@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { asksForSchedule } from "@/lib/automations/core";
 import { MODE_KINDS } from "@/lib/arena/mode";
 import { defaultPlan, planProblems } from "@/lib/arena/plan";
+import { mentionedWinners } from "@/lib/computer/mentions";
 import { AgentBody } from "@/lib/computer/request";
 import { SUGGESTIONS_BY_MODE, SUGGESTION_CAPTION, startsAtOnce, suggestionsFor } from "./suggestions";
 
@@ -24,13 +25,19 @@ describe("suggestions for every mode", () => {
 });
 
 describe("chat suggestions", () => {
-  it("the ones that schedule something really ask for it, so UltraPal is allowed to create the automation", () => {
-    const auto = SUGGESTIONS_BY_MODE.chat.filter((s) => s.automation);
-    expect(auto.length).toBeGreaterThanOrEqual(2);
-    for (const s of auto) expect(asksForSchedule(s.text), s.text).toBe(true);
+  it("none asks for anything to repeat, so a click never creates an automation", () => {
+    for (const s of SUGGESTIONS_BY_MODE.chat) expect(asksForSchedule(s.text), s.text).toBe(false);
   });
-  it("the others do not ask for anything to repeat", () => {
-    for (const s of SUGGESTIONS_BY_MODE.chat.filter((x) => !x.automation)) expect(asksForSchedule(s.text), s.text).toBe(false);
+  it("every @name is a real Kiroween winner, and at least three suggestions use one: the library is the hook", () => {
+    for (const s of SUGGESTIONS_BY_MODE.chat) expect(mentionedWinners(s.text).length, s.text).toBe((s.text.match(/(^|\s)@[a-z0-9-]+/gi) ?? []).length);
+    expect(SUGGESTIONS_BY_MODE.chat.filter((s) => mentionedWinners(s.text).length > 0).length).toBeGreaterThanOrEqual(3);
+  });
+  it("some combine two winners, and some build from a sentence alone", () => {
+    expect(SUGGESTIONS_BY_MODE.chat.some((s) => mentionedWinners(s.text).length >= 2)).toBe(true);
+    expect(SUGGESTIONS_BY_MODE.chat.some((s) => mentionedWinners(s.text).length === 0 && /^Build\b/.test(s.text))).toBe(true);
+  });
+  it("none is about payments: the home screen is for building", () => {
+    for (const s of SUGGESTIONS_BY_MODE.chat) expect(s.text, s.text).not.toMatch(/paypal|stripe|square|promise|paywall|checkout/i);
   });
 });
 
@@ -41,12 +48,15 @@ describe("battle suggestions", () => {
   it("each makes a plan the Battle accepts, for every team count", () => {
     for (const s of SUGGESTIONS_BY_MODE.battle) for (const n of [2, 3, 4, 6]) expect(planProblems(defaultPlan("battle", n, { question: s.text.slice(0, 300) })), `${n}: ${s.text}`).toEqual([]);
   });
-  it("none is automation-flavoured (a Battle is run by hand here)", () => {
-    for (const s of SUGGESTIONS_BY_MODE.battle) expect(s.automation).toBeUndefined();
+  it("none is about payments: the home screen is for building", () => {
+    for (const s of SUGGESTIONS_BY_MODE.battle) expect(s.text, s.text).not.toMatch(/paypal|stripe|square|promise|paywall|checkout|refund/i);
   });
 });
 
 describe("loop suggestions", () => {
+  it("none is about payments: the home screen is for building", () => {
+    for (const s of SUGGESTIONS_BY_MODE.loop) expect(s.text, s.text).not.toMatch(/paypal|stripe|square|promise|paywall|checkout|refund|micropayment/i);
+  });
   it("each names how it will be pushed round after round, which is what a Loop is for", () => {
     for (const s of SUGGESTIONS_BY_MODE.loop) expect(s.text, s.text).toMatch(/\b(each round|every round|one in each round|round)\b/i);
   });

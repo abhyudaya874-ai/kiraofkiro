@@ -97,6 +97,6 @@ describe("tally and notes", () => {
   it("names a model without its vendor prefix, with its provider", () => expect(modelName({ model: "nvidia/nemotron-3-ultra-550b-a55b", provider: "bluesminds" })).toBe("nemotron-3-ultra-550b-a55b · bluesminds"));
   it("explains an empty model list by what the agent is", () => {
     expect(noModelsNote(reportFor(fold("r", agent("x")), "x")!)).toBe("Waiting for its first model call.");
-    expect(noModelsNote(reportFor(fold("r", agent("x", "research", { state: "ok" })), "x")!)).toBe("No model call. This Pal worked as a script.");
+    expect(noModelsNote(reportFor(fold("r", agent("x", "research", { state: "ok" })), "x")!)).toBe("No model call. This shinigami worked as a script.");
   });
 });

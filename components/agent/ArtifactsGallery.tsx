@@ -22,7 +22,7 @@ export function ArtifactsGallery() {
       <div className="mx-auto w-full max-w-[1000px] px-6 py-8">
         <header>
           <h1 className="font-serif text-[30px] leading-tight text-fg">Artifacts</h1>
-          <p className="mt-1 text-[14px] text-fg-muted">The app&apos;s own screens and the files your agents made. UltraPal can read both.</p>
+          <p className="mt-1 text-[14px] text-fg-muted">The app&apos;s own screens and the files your agents made. Kira can read both.</p>
         </header>
 
         <h2 className="mb-2 mt-7 text-[12px] font-medium uppercase tracking-wide text-fg-dim">Apps</h2>
@@ -47,7 +47,7 @@ export function ArtifactsGallery() {
             <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)} className={`h-7 rounded-full px-3 text-[12.5px] ${filter === f.id ? "bg-surface-2 text-fg" : "text-fg-muted hover:bg-surface-2/60 hover:text-fg"}`}>{f.label}</button>
           ))}
         </div>
-        {months.length === 0 && <p className="rounded-card border border-dashed border-line p-6 text-center text-[13.5px] text-fg-dim">No files yet. Ask UltraPal to research something and save it as a CSV, or run an automation.</p>}
+        {months.length === 0 && <p className="rounded-card border border-dashed border-line p-6 text-center text-[13.5px] text-fg-dim">No files yet. Ask Kira to research something and save it as a CSV, or run an automation.</p>}
         {months.map((m) => (
           <section key={m.month} className="mb-6">
             <h3 className="mb-2 text-[13px] text-fg-muted">{m.month}</h3>

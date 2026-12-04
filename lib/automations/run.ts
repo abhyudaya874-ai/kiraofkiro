@@ -2,6 +2,7 @@ import { proposePlan, runArena } from "@/lib/arena/run";
 import { USER_TASK_STEPS } from "@/lib/computer/browser-agent";
 import type { Deps } from "@/lib/computer/ctx";
 import { NO_FINAL_ANSWER, runMain } from "@/lib/computer/main-agent";
+import { withWinnerContext } from "@/lib/computer/mentions";
 import { modelDepsFor, roundsFor } from "@/lib/computer/models";
 import { applyCEvent, newRun, subagents, type Run } from "@/lib/computer/run";
 import type { Session } from "@/lib/computer/session";
@@ -12,7 +13,7 @@ const MAX_FILES = 8;
 const MAX_FILE_CHARS = 20_000;
 const MAX_TOTAL_CHARS = 60_000;
 
-/** Delegates an unattended run may never use: PromisePal moves (sandbox) money and a person must approve that, and an automation must not create more automations. */
+/** Delegates an unattended run may never use: Soichiro moves (sandbox) money and a person must approve that, and an automation must not create more automations. */
 export const DENIED_IN_AUTOMATIONS = ["promise", "automate"] as const;
 
 /** Pure. The report a page watch compares against: the newest run that finished, without its CHANGED / UNCHANGED / BASELINE marker. */
@@ -109,7 +110,7 @@ export interface RunDeps {
   arena?: { plan: typeof proposePlan; run: typeof runArena };
 }
 
-/** Runs one automation to the end as a headless UltraPal conversation (or, for a Battle or Loop, a headless contest). Never throws: a crash is a run with status "error". */
+/** Runs one automation to the end as a headless Kira conversation (or, for a Battle or Loop, a headless contest). Never throws: a crash is a run with status "error". */
 export async function runAutomation(a: Automation, r: RunDeps, signal?: AbortSignal): Promise<RunSummary> {
   const t0 = r.now();
   const kind = kindOf(a.kind);
@@ -126,7 +127,7 @@ export async function runAutomation(a: Automation, r: RunDeps, signal?: AbortSig
       // A Battle or a Loop: teams that each get their own computer. The plan is drafted by a model (Autopilot), nobody edits it, nothing is paid for.
       const arena = r.arena ?? { plan: proposePlan, run: runArena };
       const mode = kind === "loop" ? "loop" : "battle";
-      const { plan } = await arena.plan(mode, countFor(kind, a.count) ?? 3, a.prompt, deps, sig);
+      const { plan } = await arena.plan(mode, countFor(kind, a.count) ?? 3, withWinnerContext(a.prompt), deps, sig);
       for await (const e of arena.run(session, { prompt: a.prompt, plan, planMode: "auto", choice }, deps, { open: r.open, close: r.close, now: r.now }, sig)) run = applyCEvent(run, e);
     } else {
       const task = kind === "watch" ? watchTask(a.prompt) : a.prompt;

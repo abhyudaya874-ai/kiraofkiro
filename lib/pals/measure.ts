@@ -1,7 +1,7 @@
 import type { Archetype } from "./rival";
 import type { Metric } from "./ladder";
 
-/** What PromisePal actually did in one real run. Every field is something the run observed, never estimated. */
+/** What Soichiro actually did in one real run. Every field is something the run observed, never estimated. */
 export interface PromiseRunLog {
   promiseId: string;
   approved: boolean; // the buyer consented on PayPal (a human or scripted-on-screen step)
@@ -21,7 +21,7 @@ export interface RunMeasurements {
 }
 
 /**
- * Pure. Turns a real PromisePal run into exam measurements. Consent is not capture: the buyer approves, but the
+ * Pure. Turns a real Soichiro run into exam measurements. Consent is not capture: the buyer approves, but the
  * settle captures with nobody present, so human_steps_at_capture is 0. A release is only "verified" when the
  * order read-back after settle shows the money did NOT move.
  */

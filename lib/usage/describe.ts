@@ -13,15 +13,15 @@ export function ringHeadline(r: Ring): string {
 
 /** Pure. Where the numbers came from, in a sentence a person can check. */
 export function ringSource(r: Ring): string {
-  if (!r.started) return "Nothing has been sent yet. This is UltraPal's own instructions, against the smallest window among the models it can use.";
+  if (!r.started) return "Nothing has been sent yet. This is Kira's own instructions, against the smallest window among the models it can use.";
   const n = `${formatTokens(r.prompt)} in, ${formatTokens(r.completion)} out`;
   if (r.live) return `Streaming now: about ${n} so far. Each provider's own count replaces its estimate when its call ends.`;
   return r.exact ? `Counted by the providers: ${n}.` : `Estimated from the text: about ${n}. At least one provider sent no count.`;
 }
 
-/** Pure. "12 steps · 3 commands · 2 files · 4 searches · 8 pages · 1 Pal sent out · 2 messages sent", only what the agent did. */
+/** Pure. "12 steps · 3 commands · 2 files · 4 searches · 8 pages · 1 shinigami sent out · 2 messages sent", only what the agent did. */
 export function toolLine(t: ToolTally): string {
-  const parts: [number, string, string][] = [[t.steps, "step", "steps"], [t.commands, "command", "commands"], [t.files, "file", "files"], [t.searches, "search", "searches"], [t.pages, "page", "pages"], [t.spawned, "Pal sent out", "Pals sent out"], [t.messages, "message sent", "messages sent"]];
+  const parts: [number, string, string][] = [[t.steps, "step", "steps"], [t.commands, "command", "commands"], [t.files, "file", "files"], [t.searches, "search", "searches"], [t.pages, "page", "pages"], [t.spawned, "shinigami sent out", "shinigami sent out"], [t.messages, "message sent", "messages sent"]];
   return parts.filter(([n]) => n > 0).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`).join(" · ");
 }
 

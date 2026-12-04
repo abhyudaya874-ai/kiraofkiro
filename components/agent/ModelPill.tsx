@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { effortOf } from "@/components/orbs/effort";
 import { useDismiss } from "@/components/thread/Dock";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { IconCheck, IconChevronDown, IconChevronRight } from "@/components/ui/icons";
 import { fitPopover, type PopoverFit } from "@/components/ui/popover-fit";
+import { HELPER_CHARACTER, LEVEL_CHARACTER, toneOf, type Tone } from "@/components/orbs/characters";
+import { SHINIGAMI_INFO } from "@/lib/computer/shinigami";
 import { LEVELS, LEVEL_INFO, describeChoice, isPicked, makerOf, pickList, type Level, type ModelChoice } from "@/lib/computer/models";
 
 /** Pure. How many of the nine dots are lit for a choice: the pill shows effort at a glance. */
@@ -21,11 +22,17 @@ function Dots({ lit, className = "size-4" }: { lit: number; className?: string }
 /** Pure. Where stop `i` of `n` sits along the track, as a CSS length (the thumb never overhangs the ends). */
 export const stopLeft = (i: number, n: number): string => `calc(14px + (100% - 28px) * ${n > 1 ? i / (n - 1) : 0})`;
 
-function LevelSlider({ level, onPick }: { level: Level; onPick: (l: Level) => void }) {
+/** The shinigami bar's colours: each shinigami's own accent. */
+/** Each level wears its character's colour: yellow Misa, white Near, black L, brown Light; and on the second bar Rem, Ryuk, Armonia, the King. */
+const humanTone = (l: Level): Tone => toneOf(LEVEL_CHARACTER[l]);
+const helperTone = (l: Level): Tone => toneOf(HELPER_CHARACTER[l]);
+
+function LevelSlider({ level, onPick, label = "Effort", name = (l) => LEVEL_INFO[l].label, toneFor = humanTone, testId = "effort-slider" }: { level: Level; onPick: (l: Level) => void; label?: string; name?: (l: Level) => string; toneFor?: (l: Level) => Tone; testId?: string }) {
   const track = useRef<HTMLDivElement>(null);
   const n = LEVELS.length;
   const idx = LEVELS.indexOf(level);
-  const color = effortOf(level).color;
+  const tone = toneFor(level);
+  const color = tone.fill;
   const from = (clientX: number): Level => {
     const r = track.current?.getBoundingClientRect();
     if (!r || r.width <= 28) return level;
@@ -37,12 +44,12 @@ function LevelSlider({ level, onPick }: { level: Level; onPick: (l: Level) => vo
       ref={track}
       role="slider"
       tabIndex={0}
-      aria-label="Effort"
+      aria-label={label}
       aria-valuemin={0}
       aria-valuemax={n - 1}
       aria-valuenow={idx}
-      aria-valuetext={LEVEL_INFO[level].label}
-      data-testid="effort-slider"
+      aria-valuetext={name(level)}
+      data-testid={testId}
       className="relative h-9 cursor-pointer touch-none select-none rounded-full border border-dock-line bg-canvas/70 outline-none focus-visible:ring-2 focus-visible:ring-accent"
       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); onPick(from(e.clientX)); }}
       onPointerMove={(e) => { if (e.buttons) onPick(from(e.clientX)); }}
@@ -53,9 +60,9 @@ function LevelSlider({ level, onPick }: { level: Level; onPick: (l: Level) => vo
         else if (e.key === "End") onPick(LEVELS[n - 1]);
       }}
     >
-      <div className="absolute inset-y-0 left-0 rounded-full transition-[width,background-color] duration-150" data-testid="effort-fill" style={{ width: `calc(14px + ${stopLeft(idx, n)})`, backgroundColor: color, backgroundImage: "radial-gradient(rgba(255,255,255,0.28) 1px, transparent 1.3px)", backgroundSize: "6px 6px" }} />
+      <div className="absolute inset-y-0 left-0 rounded-full transition-[width,background-color] duration-150" data-testid={`${testId}-fill`} style={{ width: `calc(14px + ${stopLeft(idx, n)})`, backgroundColor: color, backgroundImage: `radial-gradient(${tone.ring ? "rgba(217,206,186,0.22)" : "rgba(0,0,0,0.16)"} 1px, transparent 1.3px)`, backgroundSize: "6px 6px", boxShadow: tone.ring ? `inset 0 0 0 1px ${tone.ring}` : undefined }} />
       {LEVELS.map((l, i) => i !== idx && <span key={l} className="absolute top-1/2 size-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg-dim/70" style={{ left: stopLeft(i, n) }} />)}
-      <span className="absolute top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg transition-[left,box-shadow] duration-150" style={{ left: stopLeft(idx, n), boxShadow: `0 0 0 3px color-mix(in srgb, ${color} 45%, transparent), 0 1px 3px rgba(0,0,0,0.45)` }} />
+      <span className="absolute top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg transition-[left,box-shadow] duration-150" style={{ left: stopLeft(idx, n), boxShadow: `0 0 0 3px color-mix(in srgb, ${tone.ring ?? color} 45%, transparent), 0 1px 3px rgba(0,0,0,0.45)` }} />
     </div>
   );
 }
@@ -82,7 +89,10 @@ function Swap({ id, dir, children }: { id: string; dir: 0 | 1 | -1; children: Re
 }
 
 /** The Perplexity-style pill in the input box: effort slider with the model that leads at that level, or "Custom" to pin one model. */
-export function ModelPill({ value, onChange, disabled, allowCustom = true }: { value: ModelChoice; onChange: (c: ModelChoice) => void; disabled?: boolean; allowCustom?: boolean }) {
+/**
+ * `helper` adds the second bar under the first: the shinigami that backs the human, which sets the models every shinigami runs on (lib/computer/shinigami.ts).
+ */
+export function ModelPill({ value, onChange, disabled, allowCustom = true, helper, onHelper }: { value: ModelChoice; onChange: (c: ModelChoice) => void; disabled?: boolean; allowCustom?: boolean; helper?: Level; onHelper?: (l: Level) => void }) {
   const [open, setOpen] = useState(false);
   const [custom, setCustom] = useState(false);
   const [dir, setDir] = useState<0 | 1 | -1>(0); // which way the last switch between the two views went; 0 on opening, so the popover itself does the animating
@@ -95,21 +105,21 @@ export function ModelPill({ value, onChange, disabled, allowCustom = true }: { v
     if (!open) return;
     const place = () => {
       const r = button.current?.getBoundingClientRect();
-      if (r) setFit(fitPopover({ anchorTop: r.top, anchorBottom: r.bottom, viewportH: window.innerHeight, want: custom ? 470 : 260 }));
+      if (r) setFit(fitPopover({ anchorTop: r.top, anchorBottom: r.bottom, viewportH: window.innerHeight, want: custom ? 470 : helper ? 400 : 260 }));
     };
     place();
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
-  }, [open, custom]);
+  }, [open, custom, helper]);
   useDismiss(open, () => { setOpen(false); setCustom(false); }, box);
   const d = describeChoice(value);
   return (
     <div className="relative" ref={box}>
       <button ref={button} type="button" disabled={disabled} onClick={() => { setOpen((o) => !o); setCustom(false); setDir(0); }} aria-haspopup="dialog" aria-expanded={open} data-testid="model-pill" title="Model and effort"
         className="press inline-flex h-9 items-center gap-1.5 rounded-full bg-surface-2/70 pl-2.5 pr-2 text-[13px] text-fg-muted hover:bg-surface-2 hover:text-fg disabled:opacity-50">
-        <span style={{ color: effortOf(value.level).color }} className="transition-colors duration-150"><Dots lit={litDots(value)} /></span>
+        <span style={{ color: humanTone(value.level).text }} className="transition-colors duration-150"><Dots lit={litDots(value)} /></span>
         {value.pin && d.maker && <BrandIcon maker={d.maker} className="size-4 text-fg" />}
-        <span className="max-w-[9rem] truncate">{d.pill}</span>
+        <span className="max-w-[11rem] truncate">{d.pill}{helper && <span style={{ color: helperTone(helper).text }}> · {SHINIGAMI_INFO[helper].label}</span>}</span>
         <IconChevronDown className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
@@ -119,7 +129,14 @@ export function ModelPill({ value, onChange, disabled, allowCustom = true }: { v
             <>
               <p className="px-1 pb-3 text-[13.5px] leading-snug text-fg-muted">{d.maker && <BrandIcon maker={d.maker} className="mr-1.5 inline-block size-[15px] -translate-y-px align-middle text-fg" />}<span className="font-medium text-fg">{d.title}</span> {d.blurb}</p>
               <LevelSlider level={value.level} onPick={(level) => onChange({ level })} />
-              <div className="relative mt-2 h-4 text-[11.5px] text-fg-dim">{LEVELS.map((l, i) => <span key={l} className="absolute top-0 -translate-x-1/2 transition-colors duration-150" style={{ left: stopLeft(i, LEVELS.length), ...(l === value.level && !value.pin ? { color: effortOf(l).color } : {}) }}>{LEVEL_INFO[l].label}</span>)}</div>
+              <div className="relative mt-2 h-4 text-[11.5px] text-fg-dim">{LEVELS.map((l, i) => <span key={l} className="absolute top-0 -translate-x-1/2 transition-colors duration-150" style={{ left: stopLeft(i, LEVELS.length), ...(l === value.level && !value.pin ? { color: humanTone(l).text } : {}) }}>{LEVEL_INFO[l].label}</span>)}</div>
+              {helper && onHelper && (
+                <div className="mt-4 border-t border-line pt-3" data-testid="shinigami-bar">
+                  <p className="px-1 pb-3 text-[13.5px] leading-snug text-fg-muted"><span className="font-medium text-fg">{SHINIGAMI_INFO[helper].label}</span> {SHINIGAMI_INFO[helper].blurb}</p>
+                  <LevelSlider level={helper} onPick={onHelper} label="Shinigami" name={(l) => SHINIGAMI_INFO[l].label} toneFor={helperTone} testId="shinigami-slider" />
+                  <div className="relative mt-2 h-4 text-[11.5px] text-fg-dim">{LEVELS.map((l, i) => <span key={l} className="absolute top-0 -translate-x-1/2 whitespace-nowrap transition-colors duration-150" style={{ left: stopLeft(i, LEVELS.length), ...(l === helper ? { color: helperTone(l).text } : {}) }}>{SHINIGAMI_INFO[l].label === "Shinigami King" ? "King" : SHINIGAMI_INFO[l].label}</span>)}</div>
+                </div>
+              )}
               {allowCustom && <div className="mt-3 border-t border-line pt-1">
                 <button type="button" onClick={() => { setDir(1); setCustom(true); }} className="flex w-full items-center justify-between rounded-lg px-1 py-2 text-[13.5px] text-fg-muted hover:text-fg">
                   <span>Custom{value.pin ? <span className="ml-2 text-fg-dim">{d.pill}</span> : null}</span><IconChevronRight className="size-4" />

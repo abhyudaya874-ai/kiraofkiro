@@ -4,11 +4,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAgent } from "@/components/agent/AgentProvider";
 import { Collapse } from "@/components/ui/Collapse";
-import { IconAgent, IconBattle, IconBolt, IconChat, IconCheck, IconChevronDown, IconDollar, IconLayers, IconLoop, IconPanelLeft, IconPin, IconPlus, IconSearch } from "@/components/ui/icons";
+import { IconAgent, IconBattle, IconBolt, IconChat, IconCheck, IconChevronDown, IconDollar, IconLayers, IconLoop, IconPanelLeft, IconPin, IconPlus, IconSearch, IconSparkles } from "@/components/ui/icons";
 import { useFresh } from "@/components/ui/presence";
 import { APP_NAME, PAL_NAMES } from "@/lib/computer/pals";
 import { useShell } from "./AppShell";
-import { HKIND_INFO, ago, bulkPlan, countsByKind, filterItems, groupItems, pinBulk, sortItems, splitPinned, toggleKey, toggleKind, togglePin, type HItem, type HKind, type Tone } from "./history";
+import { HKIND_INFO, ago, bulkPlan, countsByKind, filterItems, groupItems, isShown, pinBulk, sortItems, splitPinned, toggleKey, toggleKind, togglePin, type HItem, type HKind, type Tone } from "./history";
 import { KindChips, RowMenu, SortGroupMenu } from "./SidebarMenus";
 import { useHistory } from "./useHistory";
 import { useHistoryPrefs } from "./useRecents";
@@ -16,12 +16,14 @@ import { useHistoryPrefs } from "./useRecents";
 interface Cap { id: string; on: boolean; note: string }
 const ICON: Record<HKind, typeof IconChat> = { chat: IconChat, battle: IconBattle, loop: IconLoop, automation: IconBolt, promise: IconDollar };
 const DOT: Record<Tone, string> = { live: "bg-accent animate-pulse", ok: "bg-ok", warn: "bg-warn", bad: "bg-bad", rest: "" };
-// The old Dashboard, Timeline and Newsroom pages are artifacts now (open them from the panel or ask UltraPal); their URLs still work.
-const NAV = [
-  { href: "/automations", label: "Automations", Icon: IconBolt },
+// The old Dashboard, Timeline and Newsroom pages are artifacts now (open them from the panel or ask Kira); their URLs still work.
+// Automations and promises are left out while their kind is hidden (HIDDEN_KINDS in history.ts); their pages still work.
+const NAV: { href: string; label: string; Icon: typeof IconChat }[] = [
+  { href: "/library", label: "Library", Icon: IconSparkles },
+  ...(isShown("automation") ? [{ href: "/automations", label: "Automations", Icon: IconBolt }] : []),
   { href: "/artifacts", label: "Artifacts", Icon: IconLayers },
-  { href: "/new", label: "New promise", Icon: IconDollar },
-] as const;
+  ...(isShown("promise") ? [{ href: "/new", label: "New promise", Icon: IconDollar }] : []),
+];
 const ROW = "flex h-9 items-center gap-3 rounded-lg px-3 font-serif text-[15px] transition-colors";
 const SMALL = "press h-7 rounded-md px-2 text-[12.5px] text-fg-muted hover:bg-surface-2 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40";
 
@@ -134,11 +136,13 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
 
   const now = Date.now();
   const counts = useMemo(() => countsByKind(items), [items]);
+  // a filter saved for a kind that is hidden now (promises, say) does not apply
+  const kinds = useMemo(() => prefs.kinds.filter(isShown), [prefs.kinds]);
   const view = useMemo(() => {
-    const shown = filterItems(items, prefs.kinds);
+    const shown = filterItems(items, kinds);
     const { pinned, rest } = splitPinned(sortItems(shown, prefs.sort), prefs.pinned);
     return { shown, pinned, groups: groupItems(rest, prefs.group, Date.now()) };
-  }, [items, prefs.kinds, prefs.sort, prefs.group, prefs.pinned]);
+  }, [items, kinds, prefs.sort, prefs.group, prefs.pinned]);
   const onCount = caps?.filter((c) => c.on).length ?? 0;
   const keys = useMemo(() => items.map((i) => i.key), [items]);
   const fresh = useFresh(keys, !loading);
@@ -190,7 +194,7 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
       onDelete={() => void remove([it])}
     />
   );
-  const filtered = prefs.kinds.length > 0;
+  const filtered = kinds.length > 0;
 
   return (
     <nav className="flex h-full flex-col pr-[58px]" aria-label="Main" onKeyDown={(e) => { if (e.key === "Escape" && selecting) exitSelect(); }}>
@@ -239,13 +243,13 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
           <SortGroupMenu prefs={prefs} onChange={setPrefs} />
         </span>
       </div>
-      <Collapse open={prefs.open}><KindChips kinds={prefs.kinds} counts={counts} onToggle={(k) => setPrefs({ kinds: toggleKind(prefs.kinds, k) })} onClear={() => setPrefs({ kinds: [] })} /></Collapse>
+      <Collapse open={prefs.open}><KindChips kinds={kinds} counts={counts} onToggle={(k) => setPrefs({ kinds: toggleKind(kinds, k) })} onClear={() => setPrefs({ kinds: [] })} /></Collapse>
 
       <div className="fold-y overflow-y-auto px-2 pb-2 pt-1" data-open={prefs.open} data-testid="recents">
         {loading && items.length === 0 && <ul className="space-y-1">{Array.from({ length: 6 }, (_, i) => <li key={i} className="h-9 animate-pulse rounded-lg bg-surface-2/40" />)}</ul>}
-        {!loading && items.length === 0 && <p className="px-3 py-3 text-[13px] text-fg-dim">Nothing here yet. Ask UltraPal something, start a Battle or a Loop, or <Link href="/automations" className="text-accent hover:underline">create an automation</Link>.</p>}
+        {!loading && items.length === 0 && <p className="px-3 py-3 text-[13px] text-fg-dim">Nothing written yet. Give Kira a name to work on, or start a Battle or a Loop.{isShown("automation") && <> Or <Link href="/automations" className="text-accent hover:underline">create an automation</Link>.</>}</p>}
         {items.length > 0 && view.shown.length === 0 && (
-          <p className="px-3 py-3 text-[13px] text-fg-dim">No {prefs.kinds.map((k) => HKIND_INFO[k].plural.toLowerCase()).join(" or ")} yet. <button type="button" onClick={() => setPrefs({ kinds: [] })} className="text-accent hover:underline">Show everything</button></p>
+          <p className="px-3 py-3 text-[13px] text-fg-dim">No {kinds.map((k) => HKIND_INFO[k].plural.toLowerCase()).join(" or ")} yet. <button type="button" onClick={() => setPrefs({ kinds: [] })} className="text-accent hover:underline">Show everything</button></p>
         )}
         {view.pinned.length > 0 && (
           <section aria-label="Pinned" className="mb-2">
@@ -287,12 +291,12 @@ export function Sidebar({ onCollapse }: { onCollapse?: () => void }) {
         </div>
       </Collapse>
 
-      <div className="mt-auto flex items-center gap-2 border-t border-line px-4 py-3">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-[12px] text-fg-muted">
-          <span className="size-1.5 rounded-full bg-ok" />PayPal sandbox
+      <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-line px-4 py-3">
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-2.5 py-1 text-[12px] text-fg-muted">
+          <span className="size-1.5 rounded-full bg-ok" />Notebook open
         </span>
-        {caps !== null && <span className="text-[12px] text-fg-dim">{onCount}/{caps.length} on</span>}
-        <kbd className="ml-auto rounded border border-line px-1.5 py-0.5 font-sans text-[10.5px] text-fg-dim" title="Open search">Ctrl K</kbd>
+        {caps !== null && <span className="whitespace-nowrap text-[12px] text-fg-dim">{onCount}/{caps.length} on</span>}
+        <kbd className="ml-auto whitespace-nowrap rounded border border-line px-1.5 py-0.5 font-sans text-[10.5px] text-fg-dim" title="Open search">Ctrl K</kbd>
       </div>
     </nav>
   );

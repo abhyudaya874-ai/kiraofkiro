@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { doingLine, ringHeadline, ringSource, toolLine } from "./describe";
 import type { Ring } from "./rings";
 
-const ring = (o: Partial<Ring> = {}): Ring => ({ key: "chat", label: "UltraPal", model: "openai/gpt-oss-120b", provider: "groq", used: 6100, window: 393_216, prompt: 5000, completion: 1100, draft: 0, exact: true, calls: 3, tokens: 8100, started: true, agents: [], worst: 5, working: 0, live: false, ...o });
+const ring = (o: Partial<Ring> = {}): Ring => ({ key: "chat", label: "Kira", model: "openai/gpt-oss-120b", provider: "groq", used: 6100, window: 393_216, prompt: 5000, completion: 1100, draft: 0, exact: true, calls: 3, tokens: 8100, started: true, agents: [], worst: 5, working: 0, live: false, ...o });
 const load = (id: string) => ({ id }) as Ring["agents"][number];
 
 describe("ringHeadline", () => {
@@ -32,9 +32,9 @@ describe("toolLine", () => {
     expect(toolLine({ ...none, steps: 1, commands: 3 })).toBe("1 step · 3 commands");
     expect(toolLine({ ...none, searches: 2, pages: 8, files: 1 })).toBe("1 file · 2 searches · 8 pages");
   });
-  it("counts the Pals an agent sent out and the messages it sent, which is all UltraPal itself does", () => {
-    expect(toolLine({ ...none, spawned: 1, messages: 1 })).toBe("1 Pal sent out · 1 message sent");
-    expect(toolLine({ ...none, spawned: 3, messages: 4 })).toBe("3 Pals sent out · 4 messages sent");
+  it("counts the shinigami an agent sent out and the messages it sent, which is all Kira itself does", () => {
+    expect(toolLine({ ...none, spawned: 1, messages: 1 })).toBe("1 shinigami sent out · 1 message sent");
+    expect(toolLine({ ...none, spawned: 3, messages: 4 })).toBe("3 shinigami sent out · 4 messages sent");
   });
 });
 

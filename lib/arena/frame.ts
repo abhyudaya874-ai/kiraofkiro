@@ -41,13 +41,16 @@ export interface Frame {
   /** Loop: the variation of the scenario for this round, and what the best report so far still lacks. */
   variation?: { name: string; change: string };
   best?: { headline: string; weakness?: string };
+  /** A contest that builds an app: the approved blueprint as text (lib/computer/blueprint.ts blueprintBrief). */
+  blueprint?: string;
 }
 
 /** Pure. The task each contender gets as its user message. It is told its stance is a hypothesis to test, never a conclusion to fake. */
 export function contenderPrompt(f: Frame): string {
   return [
-    `[UltraPals ${f.mode === "battle" ? "Battle" : "Loop"}. You are ${f.persona.name}: ${f.persona.blurb}. You work alone, with your own browser, terminal and research.]`,
+    `[Kira of Kiro ${f.mode === "battle" ? "Battle" : "Loop"}. You are ${f.persona.name}: ${f.persona.blurb}. You work alone, with your own browser, terminal and research.]`,
     `SCENARIO (from the user): ${f.scenario.slice(0, 1500)}`,
+    f.blueprint ? `${f.blueprint}\nEvery team builds this same blueprint; your report says how well your build matches it, with the preview link.` : "",
     f.variation ? `SCENARIO VARIATION FOR THIS ROUND, "${f.variation.name}": ${f.variation.change}` : "",
     `THE QUESTION EVERY CONTENDER ANSWERS: ${f.brief.question}`,
     f.brief.success ? `GOOD OUTCOME MEANS: ${f.brief.success}` : "",

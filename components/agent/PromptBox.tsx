@@ -3,21 +3,45 @@ import { useEffect, useRef, useState } from "react";
 import { IconArrowUp, IconImage, IconPlus, IconStop, IconX } from "@/components/ui/icons";
 import { MODE_INFO } from "@/lib/arena/mode";
 import { MAX_IMAGES } from "@/lib/computer/images";
+import { isBuildRequest } from "@/lib/computer/blueprint";
 import { useAgent } from "./AgentProvider";
+import type { PendingImage } from "./image-prep";
 import { ContextRings } from "./ContextRings";
 import { ModeBar } from "./ModeBar";
 import { FILL_EVENT, canSend, placeholderFor } from "./prompt-model";
 import { ModelPill } from "./ModelPill";
 import { QuoteDialog } from "./QuoteDialog";
+import { MentionChips, MentionMenu, useMentions } from "./Mentions";
 
 const ACCEPT = "image/png,image/jpeg,image/webp,image/gif";
+
+/**
+ * The prompt box as the first box of the idea grid (components/agent/IdeaGrid.tsx): it sends what the whole grid says, and the other boxes can
+ * ask it to send. Absent outside the home screen and outside chat.
+ */
+export interface GridLink {
+  /** What to send for this box's words and pictures together with the other boxes; null when the grid adds nothing (send as usual). */
+  compose: (text: string, images: PendingImage[]) => { message: string; images: PendingImage[]; apps: number } | null;
+  /** Another box has something to send, so Send works even when this one is empty. */
+  ready: boolean;
+  /** Empties the other boxes once their message has gone. */
+  clear: () => void;
+  /** "App A" when there are other boxes. */
+  label: string | null;
+  /** How many more pictures this box may take (two per app, four in all). */
+  room: number;
+  /** Set by this box: the send another box's Enter calls. */
+  submit: React.MutableRefObject<(() => void) | null>;
+  /** The grid shows the model pill and Send in its own bar (top centre), so this box leaves them out. */
+  shared: boolean;
+}
 
 /**
  * The input: text, pictures (button, paste or drop), selections added from the page, the model pill and send/stop.
  * `hero` is the big centred box of the empty home screen; `dock` is the compact one under a thread.
  */
-export function PromptBox({ variant, placeholder, boxRef }: { variant: "hero" | "dock"; placeholder?: string; boxRef?: React.RefObject<HTMLTextAreaElement | null> }) {
-  const { busy, send, stop, attachments, removeAttachment, images, drafts, removeImage, addImages, model, setModel, notice, clearNotice, focusTick, mode, pendingPlan, handoff } = useAgent();
+export function PromptBox({ variant, placeholder, boxRef, grid }: { variant: "hero" | "dock"; placeholder?: string; boxRef?: React.RefObject<HTMLTextAreaElement | null>; grid?: GridLink }) {
+  const { busy, send, stop, attachments, removeAttachment, images, drafts, removeImage, addImages, model, setModel, helper, setHelper, notice, clearNotice, focusTick, mode, pendingPlan, handoff } = useAgent();
   const [text, setText] = useState("");
   const [drag, setDrag] = useState(false);
   const [quoteId, setQuoteId] = useState<string | null>(null); // the quote chip whose full text is open
@@ -31,6 +55,7 @@ export function PromptBox({ variant, placeholder, boxRef }: { variant: "hero" | 
   const picturesOn = images.length + drafts.length;
   const hasStrip = picturesOn > 0 || attachments.length > 0;
   const hadPlan = useRef(false);
+  const mention = useMentions(ref, text, setText);
 
   // grow with the text, up to about 9 lines
   useEffect(() => {
@@ -58,15 +83,30 @@ export function PromptBox({ variant, placeholder, boxRef }: { variant: "hero" | 
   }, [pendingPlan, busy]);
 
   const go = () => {
-    if (busy || !canSend(text, contest ? 0 : images.length, drafts.length)) return;
+    if (busy) return;
+    // more than one box filled (or only another box): the grid's message, a hybrid of every app, goes instead of this box's own
+    if (grid && !contest && !drafts.length) {
+      const out = grid.compose(text, images);
+      if (out && (out.apps > 1 || (!text.trim() && !images.length))) {
+        setText("");
+        grid.clear();
+        void send(out.message, { images: out.images });
+        return;
+      }
+    }
+    if (!canSend(text, contest ? 0 : images.length, drafts.length)) return;
     const m = text;
-    if (!needsPlan) setText("");
+    // a contest that will stop for review (its scenarios, or the blueprint of an app it builds) keeps the text until it starts
+    if (!needsPlan && !(contest && isBuildRequest(m))) setText("");
     void send(m);
   };
   const take = (list: FileList | File[] | null | undefined) => {
     const files = [...(list ?? [])].filter((f) => f.type.startsWith("image/"));
-    if (files.length) void addImages(files);
+    if (files.length) void addImages(grid?.label ? files.slice(0, Math.max(0, grid.room)) : files);
   };
+  // another box's Enter sends through this box, with what it holds now
+  useEffect(() => { if (grid) grid.submit.current = go; });
+  const atCap = picturesOn >= MAX_IMAGES || (!!grid?.label && grid.room <= 0);
 
   return (
     <form
@@ -79,6 +119,7 @@ export function PromptBox({ variant, placeholder, boxRef }: { variant: "hero" | 
     >
       <div className={`bone-frame transition-shadow ${drag ? "drag-on" : ""} ${hero ? "px-4 py-1" : "px-2.5 py-0.5"}`}>
         {contest && hero && <p className="px-1.5 pb-1 text-[12.5px] text-fg-dim" data-testid="mode-blurb">{MODE_INFO[mode.kind].blurb}.</p>}
+        {grid?.label && !contest && <p className="px-1.5 pt-1 text-[12px] font-medium uppercase tracking-wide text-fg-dim" data-testid="box-label">{grid.label}</p>}
         <div className="snap-grow" data-open={hasStrip}>
           <div>
             <ul className="flex flex-wrap gap-2 px-1 pb-2" data-testid="attachments">
@@ -103,32 +144,38 @@ export function PromptBox({ variant, placeholder, boxRef }: { variant: "hero" | 
             </ul>
           </div>
         </div>
+        <div className="relative">
+        <MentionMenu m={mention} below={hero} />
         <textarea
           ref={ref}
           value={text}
-          onChange={(e) => { setText(e.target.value); if (notice) clearNotice(); }}
+          onChange={(e) => { setText(e.target.value); mention.sync(); if (notice) clearNotice(); }}
+          onSelect={mention.sync}
           rows={hero ? 3 : 2}
           maxLength={2000}
-          aria-label="Message UltraPal"
+          aria-label="Message Kira"
           placeholder={placeholder && !contest && !handoff ? placeholder : placeholderFor(mode.kind, busy, !!handoff)}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); go(); } }}
+          onKeyDown={(e) => { if (mention.onKeyDown(e)) return; if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); go(); } }}
           onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); take(e.clipboardData.files); } }}
           className={`block w-full resize-none bg-transparent px-1.5 py-1 text-fg outline-none placeholder:text-fg-muted ${hero ? "min-h-[4.5rem] text-[16px]" : "min-h-12 text-[14px]"}`}
         />
+        </div>
+        <MentionChips text={text} />
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
           <input ref={file} type="file" accept={ACCEPT} multiple hidden onChange={(e) => { take(e.target.files); e.target.value = ""; }} data-testid="image-input" />
-          <button type="button" onClick={() => file.current?.click()} disabled={picturesOn >= MAX_IMAGES || contest} aria-label="Attach images" title={contest ? "Pictures are for chat" : picturesOn >= MAX_IMAGES ? `At most ${MAX_IMAGES} images` : "Attach images (or paste or drop them)"}
+          <button type="button" onClick={() => file.current?.click()} disabled={atCap || contest} aria-label="Attach images" title={contest ? "Pictures are for chat" : atCap ? (grid?.label ? `At most 2 screenshots per app and ${MAX_IMAGES} in all` : `At most ${MAX_IMAGES} images`) : "Attach images (or paste or drop them)"}
             className="press grid size-9 place-items-center rounded-full text-fg-muted hover:bg-surface-2 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40">
             {picturesOn > 0 ? <IconImage className="size-[18px]" /> : <IconPlus className="size-[18px]" />}
           </button>
+          <button type="button" onClick={mention.openHere} aria-label="Mention a Kiroween winner" title="Build on a past Kiroween winner (or type @)" data-testid="mention-button" className="press grid size-9 place-items-center rounded-full text-[17px] text-fg-muted hover:bg-surface-2 hover:text-fg">@</button>
           <ModeBar disabled={busy} />
           <span className="flex-1" />
           <ContextRings draft={text} />
-          <ModelPill value={model} onChange={setModel} disabled={busy} />
-          {busy ? (
+          {!grid?.shared && <ModelPill value={model} onChange={setModel} helper={helper} onHelper={setHelper} disabled={busy} />}
+          {grid?.shared ? null : busy ? (
             <button type="button" onClick={stop} aria-label="Stop" className="press grid size-9 place-items-center rounded-full bg-surface-2 text-fg hover:bg-line"><IconStop className="size-4" /></button>
           ) : (
-            <button type="submit" disabled={!canSend(text, contest ? 0 : images.length, drafts.length)} aria-label="Send" title={drafts.length ? "Preparing pictures…" : needsPlan ? "Review the scenarios, then start" : undefined} className="press grid size-9 place-items-center rounded-full bg-fg text-canvas transition-colors hover:bg-fg-strong disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted"><IconArrowUp className="size-[18px]" /></button>
+            <button type="submit" disabled={!canSend(text, contest ? 0 : images.length, drafts.length) && !(grid?.ready && !contest && !drafts.length)} aria-label="Send" title={drafts.length ? "Preparing pictures…" : needsPlan ? "Review the scenarios, then start" : undefined} className="press grid size-9 place-items-center rounded-full bg-fg text-canvas transition-colors hover:bg-fg-strong disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted"><IconArrowUp className="size-[18px]" /></button>
           )}
         </div>
       </div>

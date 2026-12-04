@@ -1,12 +1,14 @@
 import { z } from "zod";
 import { normalizeAddress } from "@/lib/browse/address";
 import { defaultDeps, ensureVm } from "@/lib/computer/ctx";
+import { vmAddress } from "@/lib/computer/live-view";
 import { findSession, type Session } from "@/lib/computer/session";
 import { browserState, gotoUrl, navigate, vmAlive, type BrowserState } from "@/lib/integrations/kbrowser";
 import { allow } from "@/lib/research/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 300; // the same in every route handler, so Vercel bundles them into one function that shares memory (docs/DECISIONS.md O83); Hobby's limit
 
 const ipOf = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
 
@@ -30,7 +32,7 @@ async function liveBrowser(sessionId: string) {
   }
   s.vmCheckedAt = Date.now();
   s.lastUsed = Date.now(); // looking at it counts as using it, so the conversation's own idle timer does not delete it under you
-  return { vm: s.vm };
+  return { vm: s.vm, session: s };
 }
 
 /** Where the browser is now (URL, title, whether Back and Forward have somewhere to go). Polled by the browser window while it is open. */
@@ -63,7 +65,8 @@ export async function POST(req: Request): Promise<Response> {
     const a = normalizeAddress(b.address);
     if (!a.ok) return Response.json({ ok: false, alive: true, error: a.reason }, { status: 400 });
     search = a.search;
-    const r = await gotoUrl(found.vm, a.url);
+    // the person pasted this conversation's /preview link: the cloud browser opens the same file from its own computer instead
+    const r = await gotoUrl(found.vm, await vmAddress(found.session, defaultDeps, found.vm.id, a.url));
     if (!r.ok) failed = r.reason;
   } else {
     const r = await navigate(found.vm, b.op);

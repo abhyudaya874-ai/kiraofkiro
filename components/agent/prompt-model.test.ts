@@ -17,7 +17,7 @@ describe("canSend", () => {
 
 describe("placeholderFor", () => {
   it("says what a message does in each mode", () => {
-    expect(placeholderFor("chat", false)).toBe("Type a command…");
+    expect(placeholderFor("chat", false)).toBe("Tell Kira what to do…");
     expect(placeholderFor("battle", false)).toMatch(/opposite predictions/);
     expect(placeholderFor("loop", false)).toMatch(/different version/);
   });

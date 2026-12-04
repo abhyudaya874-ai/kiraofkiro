@@ -1,4 +1,4 @@
-# UltraPals: AI Pals That Work, Code Decides the Money
+# Kira of Kiro: Shinigami That Work, Code Decides the Money
 
 > Agents battle. Code moves the money.
 
@@ -12,12 +12,12 @@ PayPal has 439 million accounts, and on its Q4 2025 call management said agentic
 
 ## What it does
 
-UltraPals is an AI team that can do real work and cannot decide where money goes.
+Kira of Kiro is an AI team that can do real work and cannot decide where money goes.
 
-- **UltraPal** is the lead agent. It sends out Pals: ResearchPal (Tavily and Exa), BrowserPal (a live cloud Chromium), and TerminalPal (a shell in the same VM).
+- **Kira** is the lead agent. It sends out shinigami: Watari (Tavily and Exa), Mello (a live cloud Chromium), and Mikami (a shell in the same VM).
 - **Battle** puts 2 to 6 teams, each on a different model family, on opposite predictions. A blind judge scores their reports and a knockout bracket picks the winner.
 - **Loop** runs rounds where each one attacks the weakest point of the best answer so far.
-- **Automations** run Pals on a schedule inside hard ceilings. They can't move money or create more automations.
+- **Automations** run shinigami on a schedule inside hard ceilings. They can't move money or create more automations.
 - **The money path** has a payer commit an amount and an optional condition about the world. A pure function returns `CAPTURE`, `RELEASE` or `WAIT`, and one route performs it against the PayPal sandbox. **Replay verdict** gives the identical answer later.
 - **Deal exam and Case Desk** attack a deal with hostile scenarios, and compare PayPal against Stripe and Square with cited answers.
 - **A live context ring** adds up tokens for the whole team as it streams.
@@ -43,7 +43,7 @@ Here \( D \) is counted by code (sources cited, files written, finishing cleanly
   - Long delegation tasks were rejected.
   - Team time limits threw away work that had come back.
   - Teams shared too few models.
-- **The fix:** we rebuilt the routing so a broken reply goes to the next model. Long text is trimmed instead of rejected. Helper agents stop in time for the report to be written. A team that never wrote a report is judged on what its Pals found. The same Battle now ends with 4 reports and 4 judged matches.
+- **The fix:** we rebuilt the routing so a broken reply goes to the next model. Long text is trimmed instead of rejected. Helper agents stop in time for the report to be written. A team that never wrote a report is judged on what its shinigami found. The same Battle now ends with 4 reports and 4 judged matches.
 - **Honest degradation.** Blind observers, missing keys and rate limits all have to produce `WAIT` or `NOT_MEASURABLE`, never a fake pass.
 
 ## Accomplishments that we're proud of
@@ -61,7 +61,7 @@ Here \( D \) is counted by code (sources cited, files written, finishing cleanly
 - Most agent failures are plumbing, not intelligence: timeouts, formats, rate limits and lost work.
 - Measuring a real run beats guessing.
 
-## What's next for UltraPals
+## What's next for Kira of Kiro
 
 - Run Battle and Loop on paid or dedicated model capacity, so results don't depend on free-tier luck.
 - Add more rail examiners and more saved evaluation scenarios.

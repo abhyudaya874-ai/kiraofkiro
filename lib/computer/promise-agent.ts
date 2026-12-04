@@ -173,7 +173,7 @@ export async function* runPromiseAgent(ctx: SubCtx, task: string): AsyncGenerato
   const state = after.ok ? after.data?.state : undefined;
   yield step("Settled", state === "captured" ? "ok" : "error", state, Date.now() - tSettle);
 
-  // The run log: what really happened, read back from PayPal. RivalPal measures its exam against this.
+  // The run log: what really happened, read back from PayPal. Ryuk measures its exam against this.
   const read = await deps.orderStatus(orderId);
   const log: PromiseRunLog = {
     promiseId: pid, approved: true, settled: st.ok, state: state ?? "unknown",

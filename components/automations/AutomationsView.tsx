@@ -3,6 +3,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Markdown } from "@/components/agent/Markdown";
 import { ModelPill } from "@/components/agent/ModelPill";
+import { MentionChips, MentionMenu, useMentions } from "@/components/agent/Mentions";
 import { useAgent } from "@/components/agent/AgentProvider";
 import { displayName } from "@/components/agent/panel-model";
 import { ProctorPanel } from "@/components/ProctorPanel";
@@ -58,6 +59,8 @@ function KindMenu({ value, onChange }: { value: Kind; onChange: (k: Kind) => voi
 function Create({ onCreated }: { onCreated: () => void }) {
   const [kind, setKind] = useState<Kind>("task");
   const [prompt, setPrompt] = useState("");
+  const area = useRef<HTMLTextAreaElement>(null);
+  const mention = useMentions(area, prompt, setPrompt);
   const [preset, setPreset] = useState<PresetId>("daily");
   const [time, setTime] = useState("09:00");
   const [level, setLevel] = useState<Level>("standard");
@@ -85,7 +88,7 @@ function Create({ onCreated }: { onCreated: () => void }) {
     <div aria-label="Create an automation" role="group">
       <header className="mb-5 text-center">
         <h1 className="font-serif text-[34px] leading-tight text-fg sm:text-[40px]">
-          Automate anything with UltraPal
+          Automate anything with Kira
           <UltraOrb size={60} state={busy ? "working" : "idle"} level={level} className="ml-2 -translate-y-1 align-middle" />
         </h1>
         <p className="mx-auto mt-1 max-w-[640px] text-[14.5px] text-fg-muted">Research, browsing, page watches, payment checks, even Battles and Loops, on a schedule. Results and files are kept here and in Artifacts.</p>
@@ -98,7 +101,11 @@ function Create({ onCreated }: { onCreated: () => void }) {
         </div>
       </div>
       <form onSubmit={(e) => { e.preventDefault(); if (prompt.trim().length >= 3 && !busy) void submit(); }} className="rounded-dock border border-dock-line bg-dock p-4 shadow-[0_8px_32px_rgba(0,0,0,0.35)]">
-        <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} maxLength={1500} aria-label="What should run" placeholder={info.placeholder} className="block min-h-[4.5rem] w-full resize-none bg-transparent px-1.5 py-1 text-[15px] text-fg outline-none placeholder:text-fg-dim" />
+        <div className="relative">
+          <MentionMenu m={mention} below />
+          <textarea ref={area} value={prompt} onChange={(e) => { setPrompt(e.target.value); mention.sync(); }} onSelect={mention.sync} onKeyDown={(e) => { mention.onKeyDown(e); }} rows={3} maxLength={1500} aria-label="What should run" placeholder={info.placeholder} className="block min-h-[4.5rem] w-full resize-none bg-transparent px-1.5 py-1 text-[15px] text-fg outline-none placeholder:text-fg-dim" />
+        </div>
+        <MentionChips text={prompt} />
         {needsAddress && <p className="px-1.5 pt-1 text-[12.5px] text-warn">Include the page address (https://…) so the agent knows where to start.</p>}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <select value={preset} onChange={(e) => setPreset(e.target.value as PresetId)} aria-label="How often" className="h-9 rounded-full border border-line bg-surface-2/70 px-3 text-[13px] text-fg-muted outline-none hover:text-fg">
@@ -203,7 +210,7 @@ function Card({ a, now, busyId, reload, forceOpen }: { a: PublicAutomation; now:
           <div>
             <h3 className="text-[12px] font-medium uppercase tracking-wide text-fg-dim">{info.label}</h3>
             <p className="mt-1 whitespace-pre-wrap text-[13.5px] text-fg-muted">{a.prompt}</p>
-            <p className="mt-1 text-[12px] text-fg-dim">{a.runsToday} of {a.dailyCap} runs used in the last 24 hours. PromisePal is never used in an automation.</p>
+            <p className="mt-1 text-[12px] text-fg-dim">{a.runsToday} of {a.dailyCap} runs used in the last 24 hours. Soichiro is never used in an automation.</p>
           </div>
           {shown.runs.length === 0 && <p className="text-[13px] text-fg-dim">No runs yet. Press Run now to try it.</p>}
           {shown.runs.map((r) => (
@@ -268,7 +275,7 @@ export function AutomationsView() {
         <h2 className="mb-2 mt-2 text-[12px] font-medium uppercase tracking-wide text-fg-dim">Your automations{data ? ` · ${data.automations.length}` : ""}</h2>
         {error && <p role="alert" className="text-[13px] text-bad">{error}</p>}
         {!data && !error && <div className="h-20 animate-pulse rounded-card bg-surface-2" />}
-        {data && data.automations.length === 0 && <p className="rounded-card border border-dashed border-line p-6 text-center text-[13.5px] text-fg-dim">Nothing scheduled yet. Pick a suggestion above, or ask UltraPal in chat: “check this every morning”.</p>}
+        {data && data.automations.length === 0 && <p className="rounded-card border border-dashed border-line p-6 text-center text-[13.5px] text-fg-dim">Nothing scheduled yet. Pick a suggestion above, or ask Kira in chat: “check this every morning”.</p>}
         <ul className="space-y-3">{data?.automations.map((a) => <Card key={a.id} a={a} now={data.now} busyId={data.busy} reload={() => void load()} forceOpen={openId === a.id} />)}</ul>
         {data && <p className="mt-3 text-[12px] text-fg-dim">Stored on this server in .data/automations.json. A host with a throwaway disk forgets them on redeploy.</p>}
 

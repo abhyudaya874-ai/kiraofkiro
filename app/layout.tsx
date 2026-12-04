@@ -8,8 +8,8 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 const serif = Newsreader({ variable: "--font-serif-src", subsets: ["latin"], style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
-  title: "UltraPals",
-  description: "A pal for every job. Money moves only when a verdict computed in code says so.",
+  title: "Kira of Kiro",
+  description: "Write down what you want built. Kira and a team of shinigami research it, draw its blueprint, and build it in a cloud computer.",
 };
 
 export default function RootLayout({

@@ -12,7 +12,7 @@ import type { Mode, Tool } from "./types";
 export const PLAN_MODES = ["auto", "ai", "manual"] as const;
 export type PlanMode = (typeof PLAN_MODES)[number];
 export const PLAN_LABEL: Record<PlanMode, { title: string; blurb: string }> = {
-  auto: { title: "Autopilot", blurb: "UltraPal sets the scenarios and starts at once" },
+  auto: { title: "Autopilot", blurb: "Kira sets the scenarios and starts at once" },
   ai: { title: "AI draft, I approve", blurb: "A model drafts the scenarios; you edit and approve" },
   manual: { title: "I set it", blurb: "You write every scenario yourself" },
 };

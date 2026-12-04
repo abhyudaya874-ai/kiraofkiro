@@ -1,5 +1,6 @@
 import { openChat, readDeltas, type ChatMessage, type ChatProvider } from "@/lib/integrations/chat";
 import { contextWindow, estimateTokens, messagesTokens, usageFor, type Usage } from "@/lib/usage/tokens";
+import { peekDraft } from "./drafting";
 import type { CEvent } from "./events";
 
 export interface ModelRef {
@@ -148,6 +149,8 @@ export const usageEvent = (agent: string, u: Usage): CEvent => ({ kind: "usage",
 
 /** How often a running call reports its growing reply. Often enough to look continuous, rarely enough that estimating the text stays cheap. */
 export const LIVE_MS = 150;
+/** How often a running call says what it is writing (lib/computer/drafting.ts). */
+export const DRAFT_MS = 350;
 /** The event for a call in progress. `completion` is an estimate from the text so far. */
 export const liveEvent = (agent: string, m: ModelRef, prompt: number, completion: number): CEvent => ({ kind: "usage_live", agent, prompt, completion, window: contextWindow(m.model), model: m.model, provider: m.provider });
 
@@ -196,6 +199,7 @@ export async function* callModel(
         let shown = "";
         let failed: string | null = null;
         let lastLive = deps.now();
+        let lastDraft = 0;
         try {
           for await (const d of readDeltas(opened.data.body)) {
             if (d.error) { failed = d.error; break; }
@@ -208,6 +212,12 @@ export async function* callModel(
             if (d.reasoning) { thought += d.reasoning; yield { kind: "reasoning", agent, delta: d.reasoning }; }
             if (d.content) {
               text += d.content;
+              // what the reply is writing (a file, a command, a task), a few times a second, so a long reply never looks like a freeze
+              if (deps.live && !o.answerDeltas && deps.now() - lastDraft >= DRAFT_MS) {
+                lastDraft = deps.now();
+                const p = peekDraft(text);
+                yield { kind: "drafting", agent, label: p.label, chars: p.chars };
+              }
               if (o.answerDeltas) yield { kind: "answer", delta: d.content };
               else if (o.streamAnswer) {
                 // the answer is inside a JSON object: show its text as it is written, only ever by appending
@@ -282,7 +292,7 @@ export async function* callModelHedged(
       if (x.done) return x.value;
       // The racer that is first to stream anything is the one the screen follows, for its thinking and for its growing token count. A racer's
       // opening report (no reply yet) is dropped: three racers would each claim the ring for a model that may lose.
-      const follow = x.value.kind === "reasoning" || (x.value.kind === "usage_live" && x.value.completion > 0);
+      const follow = x.value.kind === "reasoning" || x.value.kind === "drafting" || (x.value.kind === "usage_live" && x.value.completion > 0);
       if (follow && (leader === -1 || leader === i)) {
         leader = i;
         queue.push(x.value);

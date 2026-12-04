@@ -12,7 +12,7 @@ export interface SealDecision {
 export const MAX_LIVE_CONDITIONS = 3;
 
 /**
- * SealPal. Pure. Every EXAMINED axis closed -> SEALED (axes nobody examined are listed as excluded, never counted). An open axis that can still be watched at runtime -> CONDITIONAL.
+ * Seal. Pure. Every EXAMINED axis closed -> SEALED (axes nobody examined are listed as excluded, never counted). An open axis that can still be watched at runtime -> CONDITIONAL.
  * An open hard axis, or an open axis nobody can observe, or too much dissent, or nothing measured at all -> REFUSED.
  * This may change a program before sealing; it never produces or alters a verdict.
  */

@@ -1,4 +1,6 @@
 import type { Handoff } from "@/lib/browse/handoff";
+import type { Approval } from "./approval";
+import type { PalTool } from "./pal-spec";
 import type { LiveBrowser } from "@/lib/integrations/kbrowser";
 import type { WebSource } from "@/lib/integrations/types";
 import { segmentCitations } from "@/lib/research/citations";
@@ -28,8 +30,42 @@ export interface Session {
   files: Record<string, string>;
   /** Pages opened in the live browser by readers this conversation (it is slow and shared, so it is capped). */
   browserReads: number;
-  lastPromiseRun?: PromiseRunLog; // what PromisePal last really did; RivalPal measures the exam against it
+  lastPromiseRun?: PromiseRunLog; // what Soichiro last really did; Ryuk measures the exam against it
+  /** A shinigami the planner created stopped to ask the person something (a stand-in to approve, a key to give). Answered by their next message. */
+  approval?: Approval;
+  /** The id of a blueprint (lib/computer/blueprint-store.ts) drawn before a build, waiting for the person to approve or change it. */
+  blueprint?: string;
+  /** The approved blueprint this conversation is building, kept after approval so the build can be compared with its pictures. */
+  building?: string;
+  /** The project code set up for it (lib/computer/scaffold.ts): the folder under /workspace every build and change of this app works in. */
+  project?: { dir: string; blueprint: string };
+  /** What the last build of an approved blueprint made: a Battle or Loop shows every team's app with these. */
+  lastBuild?: { title: string; link: string; written: number; total: number; scores: string; worst: number | null };
+  /** The cloud computer whose inner static server (lib/computer/live-view.ts) is running, so it is started once per computer. */
+  liveServer?: string;
+  /** The page the live browser last showed while the app was being built. */
+  livePath?: string;
+  /** The shinigami the planner created in this conversation, by the names it gave them, so they can be consulted and re-created by name. */
+  pals?: TeamPal[];
+  /** Notes shinigami left for each other (and for main). Newest last, capped. */
+  board?: BoardPost[];
 }
+
+/** A shinigami the planner created and named. `summary` is what it last reported. */
+export interface TeamPal {
+  name: string;
+  id: string;
+  focus: string;
+  tools: PalTool[];
+  summary: string;
+}
+export interface BoardPost {
+  from: string;
+  to: string;
+  text: string;
+  at: number;
+}
+export const MAX_BOARD = 30;
 
 export const MAX_SOURCES = 30;
 export const IDLE_MS = 8 * 60_000;

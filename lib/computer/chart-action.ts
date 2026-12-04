@@ -14,7 +14,7 @@ export function findFile(files: Readonly<Record<string, string>>, name: string):
 }
 
 /**
- * UltraPal's `chart` action. A model looks at the table's columns and the question and PICKS the chart type and which columns go where; the numbers
+ * Kira's `chart` action. A model looks at the table's columns and the question and PICKS the chart type and which columns go where; the numbers
  * are read from the file by code, and the pick is checked against the data (resolveSpec). If the model is unavailable or answers badly, a rule-based
  * pick is used. Read-only: it draws, it does not write.
  */

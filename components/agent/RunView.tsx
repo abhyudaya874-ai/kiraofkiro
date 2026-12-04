@@ -14,6 +14,8 @@ import { Thought } from "./Thought";
 import { AgentOrb } from "@/components/orbs/Orbs";
 import { ArenaSummary } from "@/components/arena/ArenaSummary";
 import { HandoffCard } from "./HandoffCard";
+import { BlueprintBlock } from "./BlueprintBlock";
+import { ProgressRing, currentBar, overallBar, ringFor, ringValue, useRunProgress } from "./ProgressRing";
 import type { Mood } from "@/components/orbs/mood";
 import { SourceStack } from "@/components/ui/SiteChip";
 import { groupVisits } from "@/lib/computer/visits";
@@ -29,6 +31,8 @@ function summary(a: AgentRow): string {
   const last = [...a.steps].reverse().find((s) => s.state !== "running") ?? a.steps.at(-1);
   return last?.label ?? "Starting…";
 }
+/** What a row says: what its reply is writing, else the step it is on now, else what it last did. */
+const rowText = (a: AgentRow): string => a.draft?.label ?? (a.state === "running" ? [...a.steps].reverse().find((s) => s.state === "running")?.label : undefined) ?? summary(a);
 
 export function RunView({ run, latest = true }: { run: Run; latest?: boolean }) {
   const { openWorkspace, liveViewUrl, send, busy } = useAgent();
@@ -42,6 +46,10 @@ export function RunView({ run, latest = true }: { run: Run; latest?: boolean }) 
   const pages = grouped.pages;
   const now = running ? [...subs].reverse().flatMap((a) => a.steps).find((st) => st.state === "running")?.label : undefined;
   const thinking = (main?.reasoning ?? "") + subs.map((a) => a.reasoning).join("");
+  const bars = useRunProgress(run);
+  // the message as a whole goes on the status line; the step happening now goes after the last thing on screen, and each row has its own
+  const overall = running && !run.arena ? overallBar(bars) : null;
+  const current = running && !run.arena ? currentBar(bars) : null;
 
   return (
     <article className="space-y-4" data-testid="run">
@@ -61,9 +69,11 @@ export function RunView({ run, latest = true }: { run: Run; latest?: boolean }) 
         <p className="whitespace-pre-wrap text-[14px] font-medium text-fg">{run.prompt}</p>
       </div>
 
-      <p className="text-[13px] text-fg-muted" data-testid="run-status" aria-live="polite">
-        {running ? "Working…" : run.status === "error" ? "Stopped" : `Finished ${formatDuration(run.ms ?? 0)}`}
-        {running && now && <span className="text-fg-dim"> · {now}</span>}
+      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-fg-muted" data-testid="run-status">
+        <span aria-live="polite">{running ? "Working…" : run.status === "error" ? "Stopped" : `Finished ${formatDuration(run.ms ?? 0)}`}</span>
+        {overall && <ProgressRing bar={overall} />}
+        {overall?.detail && <span className="text-fg-dim" data-testid="run-phase">{overall.detail}</span>}
+        {running && !overall && now && <span className="text-fg-dim">· {now}</span>}
       </p>
 
       {run.arena && <ArenaSummary run={run} />}
@@ -96,7 +106,15 @@ export function RunView({ run, latest = true }: { run: Run; latest?: boolean }) 
                     className="flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2 text-left text-[13.5px] hover:bg-surface-2">
                     <AgentOrb id={a.id} role={a.role} size={24} live={a.state === "running"} mood={a.state === "error" ? "error" : a.state === "running" ? (a.role === "research" ? "thinking" : "busy") : ("done" as Mood)} />
                     <span className="shrink-0 text-fg">{a.title}</span>
-                    <span className="truncate text-fg-dim">{summary(a)}</span>
+                    {(() => {
+                      const ring = a.state === "running" ? ringFor(bars, a.id) : null;
+                      // a shinigami whose model is thinking says so, instead of the step it has already finished
+                      const text = ring?.id.startsWith("think:") ? ring.label.replace(`${a.title}: `, "") : rowText(a);
+                      return (<>
+                        <span className="truncate text-fg-dim">{text}</span>
+                        {ring && <ProgressRing bar={ring} value={ringValue(ring)} />}
+                      </>);
+                    })()}
                     <span className="ml-auto shrink-0 tabular-nums text-fg-dim">{a.ms !== undefined ? formatDuration(a.ms) : ""}</span>
                   </button>
                 </li>
@@ -122,8 +140,15 @@ export function RunView({ run, latest = true }: { run: Run; latest?: boolean }) 
       {run.exam && <ExamPanel card={run.exam} />}
       {run.situation && <SituationPanel card={run.situation} />}
 
+      {run.blueprint && <BlueprintBlock card={run.blueprint} latest={latest && !running} contest={!!run.arena} />}
+
       {run.answer && <AnswerText text={run.answer} sources={run.sources} onOpen={() => openWorkspace("sources")} />}
-      {running && !run.answer && <div className="h-4 w-36 animate-pulse rounded bg-surface-2" />}
+      {running && !run.answer && (current ? (
+        <p className="flex min-w-0 items-center gap-1.5 text-[13px] text-fg-dim" data-testid="run-now">
+          <span className="truncate">{current.label}</span>
+          <ProgressRing bar={current} value={ringValue(current)} />
+        </p>
+      ) : <div className="h-4 w-36 animate-pulse rounded bg-surface-2" />)}
       {run.status === "error" && <p role="alert" className="text-[13.5px] text-bad">{run.error}</p>}
 
       {!running && run.exam && (

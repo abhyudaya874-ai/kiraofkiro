@@ -19,7 +19,7 @@ const WORKER_CAPS: Caps = { spawn: [], tools: ["tavily", "exa"], maxCalls: 0, ma
 const req = (kind: "pal" | "research", task: string, why: string, input: Record<string, unknown>): SpawnRequest => ({ kind, mode: "script", task, why, input, ask: { calls: 0, ms: SEARCH_MS }, expects: "sources" });
 
 /**
- * RivalPal's SuperPals each get their own ResearchPal: main -> RivalPal -> SuperPal -> ResearchPal. Every hop is admitted by the pure
+ * Ryuk's Rems each get their own Watari: main -> Ryuk -> Rem -> Watari. Every hop is admitted by the pure
  * spawn policy, and the workers are scripts (one Tavily or Exa search, 0 model calls). A worker returns a cited line about its rival
  * (a verbatim quote, the fetcher's time and operator). The evidence is context: it never changes a row's status or the seal.
  */
@@ -60,7 +60,7 @@ export async function* runSuperPals(ctx: SubCtx, rows: SuperPalRow[], now: () =>
     } else {
       yield { kind: "spawn", parent: palId, child: workerId, why: wReq.why, decision: wd.reuse ? "reused" : "admitted" };
       add({ id: workerId, parent: palId, kind: "research", mode: "script", key: jobKey(wReq), depth: 2, caps: WORKER_CAPS });
-      yield { kind: "agent", id: workerId, role: "research", title: "ResearchPal", state: "running", parent: palId };
+      yield { kind: "agent", id: workerId, role: "research", title: "Watari", state: "running", parent: palId };
       const s = searchers[idx % searchers.length];
       const tw = now();
       const sig = signal ? AbortSignal.any([signal, AbortSignal.timeout(SEARCH_MS)]) : AbortSignal.timeout(SEARCH_MS);
@@ -84,7 +84,7 @@ export async function* runSuperPals(ctx: SubCtx, rows: SuperPalRow[], now: () =>
         yield { kind: "step", agent: workerId, id: "search", label: `Searched ${s.label} for ${row.pal.company}`, state: "error", detail: e instanceof Error ? e.message : "failed", ms: now() - tw };
       }
       setState(workerId, found ? "done" : "failed");
-      yield { kind: "agent", id: workerId, role: "research", title: "ResearchPal", state: found ? "ok" : "error", ms: now() - tw, parent: palId };
+      yield { kind: "agent", id: workerId, role: "research", title: "Watari", state: found ? "ok" : "error", ms: now() - tw, parent: palId };
     }
     setState(palId, "done");
     out.set(row.pal.id, row2);

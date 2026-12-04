@@ -368,10 +368,10 @@ describe("the five-part ring", () => {
 
 describe("heroTitle and heroLine: the words over and under the preview", () => {
   const m = (kind: "chat" | "battle" | "loop", n: number) => ({ kind, n, plan: "auto" as const });
-  it("is UltraPal (one agent) in chat, and UltraPals (the team) with the mode's name in Battle and Loop", () => {
-    expect(heroTitle(m("chat", 4), "UltraPal")).toBe("UltraPal");
-    expect(heroTitle(m("battle", 4), "UltraPal")).toBe("UltraPals Battle");
-    expect(heroTitle(m("loop", 5), "UltraPal")).toBe("UltraPals Loop");
+  it("is Kira in chat, and whose contest it is with the mode's name in Battle and Loop", () => {
+    expect(heroTitle(m("chat", 4), "Kira")).toBe("Kira");
+    expect(heroTitle(m("battle", 4), "Kira")).toBe("Kira's Battle");
+    expect(heroTitle(m("loop", 5), "Kira")).toBe("Kira's Loop");
   });
   it("is the normal line in chat", () => {
     expect(heroLine(m("chat", 4), "normal")).toBe("normal");

@@ -7,7 +7,7 @@ Start with the [top-level README](../README.md). Everything here goes one level 
 | Doc | Read it for |
 |---|---|
 | [DEMO-SCRIPT.md](DEMO-SCRIPT.md) | the 3-minute tour, second by second, with what to say |
-| [PALS.md](PALS.md) | UltraPal, the normal Pals, the specialists, the eight SuperPals, effort levels, model and search providers |
+| [SHINIGAMI.md](SHINIGAMI.md) | Kira, the team, the specialists, the eight Rems, effort levels, model and search providers |
 | [BATTLE-AND-LOOP.md](BATTLE-AND-LOOP.md) | how agents earn an answer: blind judge, bracket, arithmetic damage, round diffs, limits |
 | [AUTOMATIONS.md](AUTOMATIONS.md) | the eight unattended kinds and the ceilings no prompt can lift |
 | [PAYPAL-IMPACT.md](PAYPAL-IMPACT.md) | what this could be worth to PayPal, with every assumption and a one-command reproduction |

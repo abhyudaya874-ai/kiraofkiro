@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { useAgent, type PendingPlan } from "@/components/agent/AgentProvider";
+import { useAgent, type PendingBlueprint, type PendingPlan } from "@/components/agent/AgentProvider";
+import { BlueprintView } from "@/components/agent/BlueprintView";
 import { useLast } from "@/components/ui/presence";
 import { PERSONAS } from "@/lib/arena/personas";
 import { MAX_SLOTS, type Plan, type Slot } from "@/lib/arena/plan";
@@ -77,6 +78,43 @@ function SlotEditor({ plan, i, onChange, onRemove }: { plan: Plan; i: number; on
   );
 }
 
+/** The app every team will build, when the contest builds one: drawn while the dialog is open, and changeable in place like the chat's card. */
+function BlueprintPart({ b }: { b: PendingBlueprint | undefined }) {
+  const { updateBlueprint, model } = useAgent();
+  if (!b) return null;
+  if (b.state === "failed") return <p className="mb-4 rounded-lg border border-line px-3 py-2 text-[13px] text-fg-muted">No blueprint this time ({b.why}). Every team builds from your words.</p>;
+  if (b.state === "drawing") {
+    return (
+      <div className="mb-5 space-y-2" aria-busy="true" aria-live="polite" data-testid="plan-blueprint-drawing">
+        <p className="text-[13.5px] text-fg-muted">Drawing up the blueprint every team will build, and its screens…</p>
+        <div className="grid gap-2 sm:grid-cols-2">{[0, 1].map((k) => <div key={k} className="shimmer aspect-[16/10] rounded-xl bg-surface-2" />)}</div>
+      </div>
+    );
+  }
+  return <div className="mb-5 rounded-xl border border-line p-4" data-testid="plan-blueprint"><BlueprintView card={b.card} editable onCard={updateBlueprint} model={model} /></div>;
+}
+
+const drawing = (p: PendingPlan) => p.blueprint?.state === "drawing";
+
+/** Autopilot that builds an app: only the blueprint to approve; the scenarios are drafted when it starts. */
+function AutoStart({ pending, onStart, onCancel }: { pending: PendingPlan; onStart: () => void; onCancel: () => void }) {
+  const battle = pending.kind === "battle";
+  return (
+    <>
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-2"><BlueprintPart b={pending.blueprint} /></div>
+      <div className="shrink-0 border-t border-line px-6 pb-5 pt-4">
+        <div className="flex items-center gap-3">
+          <span className="flex-1 text-[12.5px] text-fg-dim">{pending.n} {battle ? "teams" : "rounds"} build it on Autopilot.</span>
+          <button type="button" onClick={onCancel} className="press h-9 rounded-full px-4 text-[13.5px] text-fg-muted hover:text-fg">Cancel</button>
+          <button type="button" disabled={drawing(pending)} onClick={onStart} data-testid="plan-approve" className="press h-9 rounded-full bg-fg px-5 text-[13.5px] font-medium text-canvas hover:bg-fg-strong disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted">
+            Start the {battle ? "battle" : "loop"}
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
+
 function Editor({ pending, onApprove, onCancel }: { pending: PendingPlan & { plan: Plan }; onApprove: (p: Plan) => void; onCancel: () => void }) {
   const [plan, setPlan] = useState<Plan>(pending.plan);
   const battle = plan.kind === "battle";
@@ -84,6 +122,7 @@ function Editor({ pending, onApprove, onCancel }: { pending: PendingPlan & { pla
   return (
     <>
       <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-2">
+      <BlueprintPart b={pending.blueprint} />
       <div className="space-y-4 pb-5">
         <Field label="The question every team answers">
           {(id) => <textarea id={id} rows={2} autoFocus className={`${INPUT} resize-none`} maxLength={300} value={plan.question} onChange={(e) => setPlan({ ...plan, question: e.target.value })} />}
@@ -105,7 +144,7 @@ function Editor({ pending, onApprove, onCancel }: { pending: PendingPlan & { pla
           {canAdd(plan) ? <button type="button" onClick={() => setPlan(addSlot(plan))} className="press rounded-full px-2 py-1 text-[13px] text-fg-muted hover:text-fg">Add {battle ? "a team" : "a round"}</button> : <span className="text-[12px] text-fg-dim">The most is {MAX_SLOTS}.</span>}
           <span className="flex-1" />
           <button type="button" onClick={onCancel} className="press h-9 rounded-full px-4 text-[13.5px] text-fg-muted hover:text-fg">Cancel</button>
-          <button type="button" disabled={problems.length > 0} onClick={() => onApprove(plan)} data-testid="plan-approve" className="press h-9 rounded-full bg-fg px-5 text-[13.5px] font-medium text-canvas hover:bg-fg-strong disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted">
+          <button type="button" disabled={problems.length > 0 || drawing(pending)} title={drawing(pending) ? "The blueprint is still being drawn" : undefined} onClick={() => onApprove(plan)} data-testid="plan-approve" className="press h-9 rounded-full bg-fg px-5 text-[13.5px] font-medium text-canvas hover:bg-fg-strong disabled:cursor-not-allowed disabled:bg-send-idle disabled:text-fg-muted">
             Start the {battle ? "battle" : "loop"}
           </button>
         </div>
@@ -136,14 +175,18 @@ export function PlanDialog() {
   }, [current, cancelPlan]);
   if (!pendingPlan) return null;
   const battle = pendingPlan.kind === "battle";
+  const auto = pendingPlan.planMode === "auto";
+  const title = auto ? "What every team will build" : pendingPlan.planMode === "manual" ? "Write the scenarios" : "Review the scenarios";
   return (
     <div className={`${open ? "fade-in" : "fade-out pointer-events-none"} fixed inset-0 z-[70] grid place-items-center bg-black/55 p-4`} onMouseDown={(e) => { if (e.target === e.currentTarget) cancelPlan(); }}>
-      <div role="dialog" aria-modal="true" aria-label={battle ? "Review the battle" : "Review the loop"} data-testid="plan-dialog" className={`${open ? "sheet-in" : "sheet-out"} flex max-h-[88dvh] w-[min(680px,100%)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl`}>
+      <div role="dialog" aria-modal="true" aria-label={battle ? "Review the battle" : "Review the loop"} data-testid="plan-dialog" className={`${open ? "sheet-in" : "sheet-out"} flex max-h-[90dvh] ${pendingPlan.blueprint ? "w-[min(820px,100%)]" : "w-[min(680px,100%)]"} flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl`}>
         <header className="shrink-0 px-6 pb-4 pt-6">
-          <h2 className="font-serif text-[24px] leading-tight text-fg">{pendingPlan.planMode === "manual" ? "Write the scenarios" : "Review the scenarios"}</h2>
+          <h2 className="font-serif text-[24px] leading-tight text-fg">{title}</h2>
           {pendingPlan.note && <p className="mt-1.5 text-[13.5px] leading-relaxed text-fg-muted">{pendingPlan.note}</p>}
         </header>
-        {pendingPlan.plan ? <Editor key={pendingPlan.plan.question + pendingPlan.plan.slots.length} pending={{ ...pendingPlan, plan: pendingPlan.plan }} onApprove={approvePlan} onCancel={cancelPlan} /> : <div className="px-6 pb-6"><Drafting /></div>}
+        {auto ? <AutoStart pending={pendingPlan} onStart={() => approvePlan(null)} onCancel={cancelPlan} />
+          : pendingPlan.plan ? <Editor key={pendingPlan.plan.question + pendingPlan.plan.slots.length} pending={{ ...pendingPlan, plan: pendingPlan.plan }} onApprove={approvePlan} onCancel={cancelPlan} />
+          : <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6"><BlueprintPart b={pendingPlan.blueprint} /><Drafting /></div>}
       </div>
     </div>
   );

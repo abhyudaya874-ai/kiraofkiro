@@ -5,8 +5,10 @@ import { defaultPlan, type Plan } from "@/lib/arena/plan";
 import type { Attachment, CEvent } from "@/lib/computer/events";
 import { EffortProvider } from "@/components/orbs/EffortContext";
 import { MAX_IMAGES } from "@/lib/computer/images";
-import { DEFAULT_CHOICE, parseChoice, type ModelChoice } from "@/lib/computer/models";
+import { DEFAULT_CHOICE, parseChoice, type Level, type ModelChoice } from "@/lib/computer/models";
+import { parseHelper } from "@/lib/computer/shinigami";
 import { applyCEvent, newRun, parseCStream, type Run } from "@/lib/computer/run";
+import { isBuildRequest, type BlueprintCard } from "@/lib/computer/blueprint";
 import { STORE_KEY, mergeStored, parseStored, type StoredFile } from "./artifact-store";
 import { loadConvo, removeConvos, renameConvo as renameStored, saveConvo, sigOf } from "./convos";
 import { prepareImage, refuseFile, type PendingImage } from "./image-prep";
@@ -19,8 +21,13 @@ export type WorkspaceTab = "browser" | "terminal" | "files" | "sources" | "agent
 
 /** A picture that was just chosen and is still being shrunk: shown at once, so the box reacts on the frame it was dropped. */
 export interface DraftImage { id: string; name: string; url: string }
-/** A Battle or Loop waiting for the person to read, edit and approve its scenarios. `plan` is null while a model is drafting it. */
-export interface PendingPlan { message: string; kind: "battle" | "loop"; planMode: "ai" | "manual"; plan: Plan | null; drafted: boolean; note: string | null }
+/** A Battle or Loop that builds an app: its blueprint, drawn while the dialog is open. */
+export type PendingBlueprint = { state: "drawing" } | { state: "ready"; card: BlueprintCard } | { state: "failed"; why: string };
+/**
+ * A Battle or Loop waiting for the person to read, edit and approve its scenarios. `plan` is null while a model is drafting it, and stays null
+ * for Autopilot (which only stops here to show the blueprint of an app it will build; its scenarios are drafted when it starts).
+ */
+export interface PendingPlan { message: string; kind: "battle" | "loop"; n: number; planMode: "ai" | "manual" | "auto"; plan: Plan | null; drafted: boolean; note: string | null; blueprint?: PendingBlueprint }
 export interface StageState { open: boolean; runId: string | null }
 
 interface AgentCtx {
@@ -29,8 +36,11 @@ interface AgentCtx {
   setMode: (m: ArenaMode) => void;
   drafts: DraftImage[];
   pendingPlan: PendingPlan | null;
-  approvePlan: (plan: Plan) => void;
+  /** Starts the pending Battle or Loop: with the person's plan, or null for Autopilot. Its blueprint, when it has one, goes with it. */
+  approvePlan: (plan: Plan | null) => void;
   cancelPlan: () => void;
+  /** A blueprint card was changed in place: the run that shows it (or the open review dialog) takes the new card. */
+  updateBlueprint: (card: BlueprintCard) => void;
   stage: StageState;
   openStage: (runId?: string) => void;
   closeStage: () => void;
@@ -39,6 +49,9 @@ interface AgentCtx {
   attachments: Attachment[];
   images: PendingImage[];
   model: ModelChoice;
+  /** The shinigami bar: the level the shinigami run at (lib/computer/shinigami.ts). */
+  helper: Level;
+  setHelper: (l: Level) => void;
   /** A short problem to show under the input (an image that could not be attached, a failed send). */
   notice: string | null;
   panel: PanelState;
@@ -64,12 +77,16 @@ interface AgentCtx {
   renameConvo: (id: string, title: string) => void;
   /** Puts a freshly opened browser in the corner player. */
   adoptBrowser: (liveViewUrl: string) => void;
+  /** A browser another page opened for this conversation (the Library's prebuilt hybrids): its session and live view, shown big. */
+  adoptSession: (sessionId: string, liveViewUrl: string) => void;
   page: { url: string; title: string } | null;
   toggle: (force?: boolean) => void;
   /** `browse: true` means the message is an instruction for the live browser: the browser agent acts on the page that is already open. `chat: true` makes it a normal chat run whatever the input's mode is (a job handed over from another page). */
-  send: (message: string, opts?: { browse?: boolean; chat?: boolean }) => Promise<void>;
+  send: (message: string, opts?: { browse?: boolean; chat?: boolean; images?: PendingImage[] }) => Promise<void>;
   stop: () => void;
   newChat: () => void;
+  /** Starts a fresh chat and sends one message (the Library opens a winner or a hybrid this way). The caller then navigates to the chat. */
+  startChat: (message: string) => void;
   addAttachment: (text: string, path: string) => void;
   removeAttachment: (id: string) => void;
   addImages: (files: File[]) => Promise<void>;
@@ -104,6 +121,7 @@ const NO_PIP: PipState = { open: false, expanded: false };
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const SID = "sp-agent-session";
 const MODEL_KEY = "sp-model";
+const HELPER_KEY = "sp-helper";
 const MODE_KEY = "sp-mode";
 const CONVO_KEY = "sp-convo-open";
 const MAX_SELECTION = 4000;
@@ -114,6 +132,7 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [images, setImages] = useState<PendingImage[]>([]);
   const [model, setModelState] = useState<ModelChoice>(DEFAULT_CHOICE);
+  const [helper, setHelperState] = useState<Level>("standard");
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [mode, setModeState] = useState<ArenaMode>(DEFAULT_MODE);
@@ -145,6 +164,7 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
     setSessionId(session.current);
     try {
       setModelState(parseChoice(JSON.parse(localStorage.getItem(MODEL_KEY) ?? "null")));
+      setHelperState(parseHelper(localStorage.getItem(HELPER_KEY)) ?? "standard");
       setModeState(parseMode(JSON.parse(localStorage.getItem(MODE_KEY) ?? "null")));
       setStored(parseStored(localStorage.getItem(STORE_KEY)));
     } catch {
@@ -249,6 +269,10 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
     try { localStorage.setItem(MODEL_KEY, JSON.stringify(m)); } catch { /* not remembered; still applies to this tab */ }
   }, []);
 
+  const setHelper = useCallback((l: Level) => {
+    setHelperState(l);
+    try { localStorage.setItem(HELPER_KEY, l); } catch { /* not remembered */ }
+  }, []);
   const setMode = useCallback((m: ArenaMode) => {
     const next = parseMode(m);
     setModeState(next);
@@ -260,6 +284,16 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
   const adoptBrowser = useCallback((url: string) => {
     setLiveViewUrl(url);
     setPipState((p) => (p.open ? p : { open: true, expanded: false }));
+  }, []);
+
+  const adoptSession = useCallback((sid: string, url: string) => {
+    if (session.current !== sid) {
+      session.current = sid;
+      try { sessionStorage.setItem(SID, sid); } catch { /* not remembered */ }
+      setSessionId(sid);
+    }
+    setLiveViewUrl(url);
+    setPipState({ open: true, expanded: true });
   }, []);
 
   const setPip = useCallback((p: Partial<PipState>) => setPipState((cur) => ({ ...cur, ...p })), []);
@@ -283,10 +317,11 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   /** Starts one run: a normal chat message, or a Battle or Loop (with its approved plan when a person set or edited it). */
-  const run = useCallback(async (message: string, m: ArenaMode, approved?: Plan, opts?: { browse?: boolean }) => {
+  const run = useCallback(async (message: string, m: ArenaMode, approved?: Plan, opts?: { browse?: boolean; images?: PendingImage[]; blueprint?: string }) => {
     const contest = m.kind !== "chat";
     const atts = contest ? [] : attachments;
-    const pics = contest ? [] : images;
+    // the two-box composer brings its own pictures (named App A 1, App B 1 ...); otherwise the box's own
+    const pics = contest ? [] : (opts?.images ?? images);
     const text = message.trim() || (pics.length ? "Describe the attached image." : "");
     if (text.length < 2 || running.current) return;
     running.current = true;
@@ -308,7 +343,7 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: ctl.signal,
-        body: JSON.stringify({ sessionId: sessionId ?? undefined, message: text, path, attachments: atts, images: pics.map(({ name, mime, data }) => ({ name, mime, data })), model, ...(contest ? { mode: m, approved } : {}), ...(opts?.browse ? { browse: true } : {}), tz: -new Date().getTimezoneOffset() }),
+        body: JSON.stringify({ sessionId: sessionId ?? undefined, message: text, path, attachments: atts, images: pics.map(({ name, mime, data }) => ({ name, mime, data })), model, helper, ...(contest ? { mode: m, approved, ...(opts?.blueprint ? { blueprint: opts.blueprint } : {}) } : {}), ...(opts?.browse ? { browse: true } : {}), tz: -new Date().getTimezoneOffset() }),
       });
     try {
       let res = await post(session.current);
@@ -363,7 +398,7 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
         for (const e of events) {
           // Token counts are not part of the show. They take effect the moment they arrive, so the context ring never trails the stream
           // behind a queue of paced steps and files (the reducer keeps them apart from every other event).
-          if (e.kind === "usage" || e.kind === "usage_live") { show(e); continue; }
+          if (e.kind === "usage" || e.kind === "usage_live" || e.kind === "drafting") { show(e); continue; }
           const parts = expandEvent(e);
           pump.push(parts.map((p) => ({ e: p, split: parts.length > 1 })));
         }
@@ -392,7 +427,25 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
     const kind = m.kind === "loop" ? "loop" : "battle";
     const ticket = ++planTicket.current;
     const question = message.trim().slice(0, 300);
-    const base: PendingPlan = { message, kind, planMode: m.plan === "manual" ? "manual" : "ai", plan: null, drafted: false, note: null };
+    const builds = isBuildRequest(message);
+    const base: PendingPlan = { message, kind, n: m.n, planMode: m.plan, plan: null, drafted: false, note: null, ...(builds ? { blueprint: { state: "drawing" as const } } : {}) };
+    // an app to build: its blueprint is drawn while the scenarios are drafted (or written), and the teams all get the one the person approves
+    if (builds) {
+      void (async () => {
+        const set = (b: PendingBlueprint) => setPendingPlan((p) => (p && ticket === planTicket.current ? { ...p, blueprint: b } : p));
+        try {
+          const res = await fetch("/api/blueprint", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "draft", kind, n: m.n, message, model }), signal: AbortSignal.timeout(150_000) });
+          const j = (await res.json().catch(() => null)) as { blueprint?: BlueprintCard; error?: string } | null;
+          set(res.ok && j?.blueprint ? { state: "ready", card: j.blueprint } : { state: "failed", why: j?.error ?? `The blueprint failed (${res.status}).` });
+        } catch (e) {
+          set({ state: "failed", why: e instanceof DOMException && e.name === "TimeoutError" ? "The blueprint took too long." : "The blueprint failed." });
+        }
+      })();
+    }
+    if (m.plan === "auto") {
+      setPendingPlan({ ...base, note: "Autopilot drafts the scenarios when it starts. First, the app every team will build:" });
+      return;
+    }
     if (m.plan === "manual") {
       setPendingPlan({ ...base, plan: defaultPlan(kind, m.n, { question }), note: "Write each scenario in your own words. These are placeholders." });
       return;
@@ -412,23 +465,29 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
     }
   }, [model]);
 
-  const send = useCallback(async (message: string, opts?: { browse?: boolean; chat?: boolean }) => {
+  const send = useCallback(async (message: string, opts?: { browse?: boolean; chat?: boolean; images?: PendingImage[] }) => {
     if (running.current) return;
-    if (opts?.browse || opts?.chat) return run(message, DEFAULT_MODE, undefined, opts?.browse ? { browse: true } : undefined); // an instruction for the live browser, or a job handed over, is always a normal run
-    if (mode.kind !== "chat" && mode.plan !== "auto") {
+    if (opts?.browse || opts?.chat || opts?.images) return run(message, DEFAULT_MODE, undefined, opts?.browse ? { browse: true } : opts?.images ? { images: opts.images } : undefined); // an instruction for the live browser, or a job handed over, is always a normal run
+    // a contest stops for review when the person sets or approves its scenarios, and also on Autopilot when it builds an app (the blueprint comes first)
+    if (mode.kind !== "chat" && (mode.plan !== "auto" || isBuildRequest(message))) {
       if (message.trim().length >= 2) await beginPlan(message, mode);
       return;
     }
     await run(message, mode);
   }, [mode, beginPlan, run]);
 
-  const approvePlan = useCallback((plan: Plan) => {
+  const approvePlan = useCallback((plan: Plan | null) => {
     const p = pendingPlan;
     if (!p) return;
     setPendingPlan(null);
-    void run(p.message, { kind: p.kind, n: plan.slots.length, plan: p.planMode }, plan);
+    const bp = p.blueprint?.state === "ready" ? p.blueprint.card.id : undefined;
+    void run(p.message, { kind: p.kind, n: plan?.slots.length ?? p.n, plan: p.planMode }, plan ?? undefined, bp ? { blueprint: bp } : undefined);
   }, [pendingPlan, run]);
   const cancelPlan = useCallback(() => { planTicket.current++; setPendingPlan(null); }, []);
+  const updateBlueprint = useCallback((card: BlueprintCard) => {
+    setRuns((rs) => rs.map((r) => (r.blueprint?.id === card.id ? { ...r, blueprint: card } : r)));
+    setPendingPlan((p) => (p?.blueprint?.state === "ready" && p.blueprint.card.id === card.id ? { ...p, blueprint: { state: "ready", card } } : p));
+  }, []);
 
   const stop = useCallback(() => abort.current?.abort(), []);
 
@@ -464,6 +523,24 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
     persist();
     leave();
   }, [persist, leave]);
+
+  // A message for a fresh chat (the Library opens a winner or a hybrid this way). The screen is emptied first; the send waits for the next
+  // render, so it reads the emptied state (no stale pictures or quotes from the chat that was on screen) and always runs as a chat.
+  const queued = useRef<string | null>(null);
+  const [queueTick, setQueueTick] = useState(0);
+  const startChat = useCallback((message: string) => {
+    if (message.trim().length < 2) return;
+    queued.current = message;
+    persist();
+    leave();
+    setQueueTick((n) => n + 1);
+  }, [persist, leave]);
+  useEffect(() => {
+    const m = queued.current;
+    if (!m || running.current || runs.length) return;
+    queued.current = null;
+    void send(m, { chat: true });
+  }, [queueTick, runs.length, send]);
 
   const openConvo = useCallback((id: string, opts?: { stage?: boolean }): boolean => {
     if (convoRef.current === id) {
@@ -515,10 +592,10 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<AgentCtx>(
     () => ({
-      mode, setMode, drafts, pendingPlan, approvePlan, cancelPlan, stage, openStage, closeStage,
-      sessionId, convoId, openConvo, deleteConvos, renameConvo, adoptBrowser, handoff: runs.at(-1)?.handoff ?? null,
-      open, busy, runs, attachments, images, model, notice, panel, pip, setPip, reorderTabs, localFiles, stored, liveViewUrl, page, focusTick,
-      toggle, send, stop, newChat, addAttachment, addImages, setModel, openTab, closeTab, closePanel, openApp, openLocalFile, rememberFiles,
+      mode, setMode, drafts, pendingPlan, approvePlan, cancelPlan, updateBlueprint, stage, openStage, closeStage,
+      sessionId, convoId, openConvo, deleteConvos, renameConvo, adoptBrowser, adoptSession, handoff: runs.at(-1)?.handoff ?? null,
+      open, busy, runs, attachments, images, model, helper, setHelper, notice, panel, pip, setPip, reorderTabs, localFiles, stored, liveViewUrl, page, focusTick,
+      toggle, send, stop, newChat, startChat, addAttachment, addImages, setModel, openTab, closeTab, closePanel, openApp, openLocalFile, rememberFiles,
       removeAttachment: (id) => setAttachments((a) => a.filter((x) => x.id !== id)),
       removeImage: (id) => setImages((a) => a.filter((x) => x.id !== id)),
       clearNotice: () => setNotice(null),
@@ -532,7 +609,7 @@ export function AgentProvider({ children }: { children: React.ReactNode }) {
       },
       closeWorkspace: closePanel,
     }),
-    [sessionId, convoId, openConvo, deleteConvos, renameConvo, adoptBrowser, mode, setMode, drafts, pendingPlan, approvePlan, cancelPlan, stage, openStage, closeStage, open, busy, runs, attachments, images, model, notice, panel, pip, setPip, reorderTabs, localFiles, stored, liveViewUrl, page, focusTick, toggle, send, stop, newChat, addAttachment, addImages, setModel, openTab, closeTab, closePanel, openApp, openLocalFile, rememberFiles],
+    [sessionId, convoId, openConvo, deleteConvos, renameConvo, adoptBrowser, adoptSession, mode, setMode, drafts, pendingPlan, approvePlan, cancelPlan, updateBlueprint, stage, openStage, closeStage, open, busy, runs, attachments, images, model, helper, setHelper, notice, panel, pip, setPip, reorderTabs, localFiles, stored, liveViewUrl, page, focusTick, toggle, send, stop, newChat, startChat, addAttachment, addImages, setModel, openTab, closeTab, closePanel, openApp, openLocalFile, rememberFiles],
   );
   return (
     <Ctx.Provider value={value}>

@@ -9,6 +9,14 @@ import { stateLabel, type Item as PromiseRow } from "./recents";
  */
 export const HKINDS = ["chat", "battle", "loop", "automation", "promise"] as const;
 export type HKind = (typeof HKINDS)[number];
+/**
+ * The kinds the sidebar leaves out for now: no rows, no filter chips, no nav entries, no fetching. Their pages and routes still work. Take a kind
+ * out of this list to bring it back everywhere at once.
+ */
+export const HIDDEN_KINDS: readonly HKind[] = ["automation", "promise"];
+/** Pure. Whether the sidebar shows this kind. */
+export const isShown = (k: HKind): boolean => !HIDDEN_KINDS.includes(k);
+export const SHOWN_KINDS: readonly HKind[] = HKINDS.filter(isShown);
 export const HKIND_INFO: Record<HKind, { label: string; plural: string }> = {
   chat: { label: "Chat", plural: "Chats" },
   battle: { label: "Battle", plural: "Battles" },

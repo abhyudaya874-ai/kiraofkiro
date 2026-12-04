@@ -14,15 +14,15 @@ const contenders = (n: number, mode: "battle" | "loop" = "battle") => Array.from
 const arenaRun = (mode: "battle" | "loop", n: number, max = n, ...more: CEvent[]) => fold("a", { kind: "arena", mode, plan: "auto", scenario: "s", question: "q?", max, adaptive: mode === "loop", contenders: contenders(n, mode) }, ...more);
 
 describe("a chat has one ring", () => {
-  it("before any call it shows what UltraPal's instructions take, as an estimate", () => {
+  it("before any call it shows what Kira's instructions take, as an estimate", () => {
     const [r] = ringsFor({ mode: chat, runs: [], draft: "", busy: false });
-    expect(r).toMatchObject({ key: "chat", label: "UltraPal", used: MAIN_BASELINE_TOKENS, window: SMALLEST_WINDOW, exact: false, started: false, model: null, calls: 0 });
+    expect(r).toMatchObject({ key: "chat", label: "Kira", used: MAIN_BASELINE_TOKENS, window: SMALLEST_WINDOW, exact: false, started: false, model: null, calls: 0 });
   });
   it("after calls it adds up what every agent holds, each against the smallest window it has been on", () => {
     const run = fold("r", use("main", 2000, 100), use("browser-1", 9000, 400), use("main", 3100, 240, { window: 1_000_000, model: "nvidia/nemotron-3-ultra-550b-a55b:free", provider: "openrouter" }));
     const [r] = ringsFor({ mode: chat, runs: [run], draft: "", busy: false });
     expect(r).toMatchObject({ used: 3340 + 9400, window: 131_072 + 131_072, prompt: 3100 + 9000, completion: 240 + 400, exact: true, calls: 3, started: true, working: 0, worst: 7 });
-    expect(r.model).toBe("nvidia/nemotron-3-ultra-550b-a55b:free"); // the lead is still UltraPal's model
+    expect(r.model).toBe("nvidia/nemotron-3-ultra-550b-a55b:free"); // the lead is still Kira's model
     expect(r.agents.map((a) => [a.id, a.used])).toEqual([["main", 3340], ["browser-1", 9400]]);
     expect(r.tokens).toBe(2000 + 100 + 9000 + 400 + 3100 + 240);
   });
@@ -43,7 +43,7 @@ describe("a chat has one ring", () => {
     }
     expect(sizes).toEqual([131_072, 131_072, 131_072]);
   });
-  it("a Pal's call counts on its own, even before UltraPal has made one", () => {
+  it("a shinigami's call counts on its own, even before Kira has made one", () => {
     const [r] = ringsFor({ mode: chat, runs: [fold("r", use("browser-1", 9000, 400))], draft: "", busy: false });
     expect(r).toMatchObject({ started: true, used: 9400 });
     expect(r.agents.map((a) => a.id)).toEqual(["browser-1"]);
@@ -167,16 +167,16 @@ describe("the ring moves while a call is still running", () => {
   });
 });
 describe("a team's ring adds up that team's agents", () => {
-  it("a Battle team counts its UltraPal and every Pal it sent out", () => {
+  it("a Battle team counts its Kira and every shinigami it sent out", () => {
     const run = arenaRun("battle", 2, 2,
-      { kind: "contender", id: "c1", e: { kind: "agent", id: "browser-1", role: "browser", title: "BrowserPal", state: "running" } },
+      { kind: "contender", id: "c1", e: { kind: "agent", id: "browser-1", role: "browser", title: "Mello", state: "running" } },
       { kind: "contender", id: "c1", e: use("main", 2000, 100) },
       { kind: "contender", id: "c1", e: use("browser-1", 5000, 200) },
       { kind: "contender", id: "c2", e: use("main", 1000, 50) },
     );
     const rings = ringsFor({ mode: battle(2), runs: [run], draft: "", busy: true });
     expect(rings[0]).toMatchObject({ used: 2100 + 5200, working: 1 });
-    expect(rings[0].agents.map((a) => a.name)).toEqual(["UltraPal", "BrowserPal"]);
+    expect(rings[0].agents.map((a) => a.name)).toEqual(["Kira", "Mello"]);
     expect(rings[1]).toMatchObject({ used: 1050 });
   });
   it("shows the judge and writer as a ring of its own once the contest itself has called a model", () => {

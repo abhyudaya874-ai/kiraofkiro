@@ -1,7 +1,8 @@
 import { z } from "zod";
 import type { InImage } from "@/lib/integrations/vision";
 
-export const MAX_IMAGES = 3;
+/** Four, so the two-box composer can carry two screenshots of each app (4 x 360 KB still fits MAX_BODY_BYTES). */
+export const MAX_IMAGES = 4;
 /** Base64 characters per image after the browser's resize (about 270 KB of picture). A larger one is refused, never cut. */
 export const MAX_IMAGE_B64 = 360_000;
 

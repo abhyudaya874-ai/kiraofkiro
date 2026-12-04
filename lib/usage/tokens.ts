@@ -108,5 +108,5 @@ export type Fill = "calm" | "warn" | "full";
 /** Pure. A ring turns amber at 70% and red at 90%: the point where a model starts to forget the start of the conversation. */
 export const fillOf = (pct: number): Fill => (pct >= 90 ? "full" : pct >= 70 ? "warn" : "calm");
 
-/** The size of UltraPal's own instructions, before a word has been said (MAIN_SYSTEM; a test keeps this within 10% of the real thing). */
-export const MAIN_BASELINE_TOKENS = 1900;
+/** The size of Kira's own instructions, before a word has been said (MAIN_SYSTEM; a test keeps this within 10% of the real thing). */
+export const MAIN_BASELINE_TOKENS = 2550;

@@ -7,6 +7,7 @@ import type { CEvent } from "./events";
 import { callModelHedged } from "./model";
 import { browsingDeps } from "./models";
 import { REPEAT_NOTE, repeatState } from "./repeat";
+import { vmAddress } from "./live-view";
 import { mergeInto } from "./session";
 
 /** Steps a delegated browsing task may take. A task the person types into the browser's own box gets more (see `SubCtx.maxSteps`). */
@@ -166,7 +167,8 @@ export async function* runBrowserAgent(ctx: SubCtx, task: string): AsyncGenerato
           error = `you already opened ${a.url} before the pause, and the browser has since moved on to ${s.url}. Carry on from the page that is open now; open that address again only if you really need it.`;
           break;
         }
-        error = fail(await deps.vm.goto(vm, a.url));
+        // a /preview link is the person's address; the cloud browser opens the same file from its own computer's server
+        error = fail(await deps.vm.goto(vm, await vmAddress(session, deps, vm.id, a.url)));
         break;
       }
       case "click":

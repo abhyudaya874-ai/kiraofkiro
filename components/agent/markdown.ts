@@ -126,6 +126,17 @@ export type Inline =
 // bold, strike, code, a link, then italics with `*` or `_` (not inside a word, not around spaces: 2 * 3 * 4 and snake_case_names stay as they are)
 const INLINE = /\*\*([^*]+)\*\*|~~([^~]+)~~|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|(?<![\w*])\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?![\w*])|(?<!\w)_(?![\s_])([^_\n]+?)(?<![\s_])_(?!\w)/g;
 
+const PREVIEW_LINK = /^(?:https?:\/\/[^/\s]+)?(\/preview\/[0-9a-f-]{36}(?:[/?#][^\s]*)?)$/i;
+
+/**
+ * Pure. A link to a page the team built (/preview/<conversation>/...) points at this app, wherever the person opens it: the host a model wrote
+ * in it (a tunnel that may be gone, another port) is replaced by `origin`. Every other link is returned as it is.
+ */
+export function previewHref(href: string, origin: string): string {
+  const m = PREVIEW_LINK.exec(href.trim());
+  return m && origin ? `${origin.replace(/\/+$/, "")}${m[1]}` : href;
+}
+
 /** Pure. **bold**, *italic*, ~~strike~~, `code` and a markdown link only when it points at a web address; anything else stays plain text. */
 export function parseInline(text: string): Inline[] {
   const out: Inline[] = [];
@@ -137,7 +148,7 @@ export function parseInline(text: string): Inline[] {
     else if (m[2] !== undefined) out.push({ k: "s", text: m[2] });
     else if (m[3] !== undefined) out.push({ k: "code", text: m[3] });
     else if (m[4] !== undefined) {
-      if (/^https?:\/\//i.test(m[5])) out.push({ k: "a", text: m[4], href: m[5] });
+      if (/^https?:\/\//i.test(m[5]) || PREVIEW_LINK.test(m[5])) out.push({ k: "a", text: m[4], href: m[5] });
       else out.push({ k: "text", text: m[0] });
     } else out.push({ k: "i", text: m[6] ?? m[7] });
     last = m.index + m[0].length;

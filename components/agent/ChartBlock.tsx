@@ -10,7 +10,7 @@ import { chartTab } from "./panel-model";
 /** The chart types that can show this spec's columns as they are (so the person can switch without a model call). */
 export const fittingTypes = (spec: ChartSpec) => CHART_TYPES.filter((t) => problems({ ...spec, type: t }).length === 0);
 
-/** A chart UltraPal drew: the picture, why that type, and a switcher for the other types that fit the same columns. */
+/** A chart Kira drew: the picture, why that type, and a switcher for the other types that fit the same columns. */
 export function ChartBlock({ item, height = 260, inPanel = false }: { item: ChartItem; height?: number; inPanel?: boolean }) {
   const { openTab } = useAgent();
   const [type, setType] = useState(item.spec.type);

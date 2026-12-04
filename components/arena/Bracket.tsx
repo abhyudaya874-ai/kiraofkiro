@@ -56,7 +56,7 @@ function Row({ slot, id, names, hp, result, feeder }: { slot: Slot; id: string |
   const look = lookFor(id, "battle");
   return (
     <div className={`flex h-8 items-center gap-2 px-3 transition-opacity ${out ? "opacity-55" : ""}`}>
-      <FlatOrb size={20} look={look} mood={out ? "error" : "idle"} interactive={false} />
+      <FlatOrb size={20} look={look} who={id} role="battle" mood={out ? "error" : "idle"} interactive={false} />
       <span className={`min-w-0 flex-1 truncate text-[13px] ${won ? "font-medium text-fg" : "text-fg-muted"}`}>{names[id]}</span>
       <span className="w-14 shrink-0" aria-hidden>
         <span className="block h-[2px] overflow-hidden rounded-full bg-line"><span className={`block h-full rounded-full ${hp < 25 ? "bg-bad" : "bg-fg-muted"}`} style={{ width: `${Math.max(0, Math.min(100, hp))}%`, transition: "width 400ms cubic-bezier(0.2, 0.8, 0.2, 1)" }} /></span>

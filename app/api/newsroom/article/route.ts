@@ -5,6 +5,7 @@ import { articleBySlug, paywallOffer, type NewsArticle } from "@/lib/newsroom";
 import { isUnlockedFor } from "@/lib/newsroom-access";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 300; // the same in every route handler, so Vercel bundles them into one function that shares memory (docs/DECISIONS.md O83); Hobby's limit
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 

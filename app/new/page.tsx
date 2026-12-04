@@ -16,7 +16,7 @@ export default function NewPromise() {
         </header>
         <Composer />
         <nav className="flex flex-wrap items-center gap-4 text-[13px]">
-          <Link href="/" className="text-fg-muted hover:text-fg">Ask UltraPal instead</Link>
+          <Link href="/" className="text-fg-muted hover:text-fg">Ask Kira instead</Link>
           {isOn("astropods") && (
             <a href={getEnv().ASTROPODS_AGENT_URL} target="_blank" rel="noreferrer" className="text-fg-muted hover:text-fg">Ask the Promise concierge</a>
           )}

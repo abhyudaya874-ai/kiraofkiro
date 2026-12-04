@@ -65,7 +65,7 @@ describe("the chart action", () => {
     expect(run.charts).toHaveLength(1);
     expect(run.charts![0]).toMatchObject({ id: "c1", source: "artifacts/r.csv" });
   });
-  it("UltraPal can ask for it as an action, and the planner is told what was drawn", async () => {
+  it("Kira can ask for it as an action, and the planner is told what was drawn", async () => {
     const model = scripted(['{"action":"chart","file":"rivals.csv","question":"which rail is best"}', '{"type":"bar","x":"rail","y":["fit"],"why":"one measure across four rails"}', '{"action":"answer","text":"Stripe leads."}']);
     const { ev } = await collect(runMain(mkSession({ vm: null, files }), { prompt: "chart the rails", attachments: [], path: "/", pageContext: null }, mkDeps(model.open)));
     expect(chartOf(ev)?.spec.type).toBe("bar");

@@ -1,10 +1,11 @@
-import { browserState, clickElement, findText, gotoUrl, navigate, openBrowser, pressKey, scrollPage, selectOption, snapshotPage, typeInto, vmAlive, waitSeconds } from "@/lib/integrations/kbrowser";
+import { browserState, cameraTest, clickElement, findText, gotoUrl, navigate, openBrowser, pressKey, screenshotPage, scrollPage, selectOption, snapshotPage, typeInto, vmAlive, waitSeconds } from "@/lib/integrations/kbrowser";
 import { execInVm, readFileInVm, serveInVm, writeFileInVm } from "@/lib/integrations/kterm";
 import { fetchPageText } from "@/lib/integrations/webpage";
 import { toPublic } from "@/lib/automations/public";
 import { automationStore } from "@/lib/automations/store";
 import type { Spec } from "@/lib/automations/core";
 import { describeImages } from "@/lib/integrations/vision";
+import { drawImage } from "@/lib/integrations/nvimage";
 import { ARTICLES } from "@/lib/newsroom";
 import { DEFAULT_SCHEDULES } from "@/lib/proctor/core";
 import { proctorStore } from "@/lib/proctor/store";
@@ -15,7 +16,7 @@ import { approveOrderOnBrowser } from "@/lib/integrations/paypal-approve";
 import { exaSearch } from "@/lib/integrations/exa";
 import { paypal } from "@/lib/paypal";
 import { tavilySearch } from "@/lib/integrations/tavily";
-import { degrade } from "@/lib/integrations/registry";
+import { CAPABILITY_IDS, degrade, isOn, type CapabilityId } from "@/lib/integrations/registry";
 import type { AdapterResult } from "@/lib/integrations/types";
 import { research } from "@/lib/research/run";
 import { createPromise, findPromises, promiseInfo, settlePromise } from "./promise-ops";
@@ -24,10 +25,13 @@ import { defaultModelDeps, type ModelDeps } from "./model";
 import { getEnv, publicBase } from "@/lib/env";
 import type { Handoff } from "@/lib/browse/handoff";
 import type { Session } from "./session";
+import { findWorkbench } from "./workbench";
 
 /** Everything an agent touches the outside world through. Tests pass fakes; production passes defaultDeps. */
 export interface Deps {
   model: ModelDeps;
+  /** The models the shinigami use (the shinigami bar). Absent: the shinigami use `model`, like the planner. */
+  helperModel?: ModelDeps;
   vm: {
     open: typeof openBrowser;
     snapshot: typeof snapshotPage;
@@ -43,7 +47,15 @@ export interface Deps {
     state: typeof browserState;
     /** Whether Kernel still has this browser (it deletes one that has been idle for ten minutes). */
     alive: typeof vmAlive;
+    /** A JPEG of the visible tab, for a vision model to read (a created shinigami's `look`). */
+    screenshot: typeof screenshotPage;
+    /** Opens a page with the test camera (the cloud browser has no webcam) and reports what it did (a created shinigami's `camera`). */
+    camera: typeof cameraTest;
   };
+  /** Whether a vendor is on (flag and key). Lets a created shinigami be told only about what really works today. */
+  caps: (id: string) => boolean;
+  /** DEMO_MODE: the quick path for a live demo (lib/computer/main-agent.ts). Absent: off. */
+  demo?: () => boolean;
   term: { exec: typeof execInVm; write: typeof writeFileInVm; read: typeof readFileInVm; serve: typeof serveInVm };
   search: { id: string; label: string; run: typeof tavilySearch }[];
   research: typeof research;
@@ -52,16 +64,18 @@ export interface Deps {
   /** The money path, reachable ONLY through /api/promise ops — never computeVerdict, never a direct capture. */
   promise: { create: typeof createPromise; settle: typeof settlePromise; info: typeof promiseInfo; find: typeof findPromises };
   approveOrder: typeof approveOrderOnBrowser;
-  /** Which SuperPal sandbox keys are present (never their values). Blank env -> {} so tests and builds never crash. */
+  /** Which Rem sandbox keys are present (never their values). Blank env -> {} so tests and builds never crash. */
   superKeys: () => Record<string, boolean>;
   orderStatus: (orderId: string) => Promise<AdapterResult<{ status: string }>>;
-  /** Sandbox probes for SituationPal. PayPal's is read-only; Stripe and Square run against THEIR test environments only. */
+  /** Sandbox probes for Matsuda. PayPal's is read-only; Stripe and Square run against THEIR test environments only. */
   /** Reads one public page as text (SSRF-guarded). The reader falls back to the live browser and then the terminal when this fails. */
   fetchPage: typeof fetchPageText;
   /** Reads the user's attached pictures with a vision model and returns plain text. The planner never receives pixels. */
   vision: typeof describeImages;
-  /** Read-only data behind the app's own screens (newsroom, dashboard, timeline, proctor), for UltraPal's `open` action. */
-  /** Creates a recurring automation (UltraPal's `automate` action). Refuses past the limits. */
+  /** Draws one picture of an app before it is built (a blueprint screen), as JPEG. */
+  draw: typeof drawImage;
+  /** Read-only data behind the app's own screens (newsroom, dashboard, timeline, proctor), for Kira's `open` action. */
+  /** Creates a recurring automation (Kira's `automate` action). Refuses past the limits. */
   automations: { create: (spec: Spec, nowMs: number) => Promise<{ ok: true; id: string } | { ok: false; reason: string }> };
   appData: { articles: () => ArticleRow[]; verdicts: (limit: number) => Promise<VerdictLine[]>; proctor: () => ProctorSnap; automations: () => Promise<AutomationLine[]> };
   probes: { stripe: typeof probeStripe; square: typeof probeSquare; paypal: typeof probePayPal };
@@ -70,7 +84,9 @@ export interface Deps {
 export const defaultDeps: Deps = {
   model: defaultModelDeps,
   appUrl: publicBase,
-  vm: { open: openBrowser, snapshot: snapshotPage, goto: gotoUrl, click: clickElement, type: typeInto, scroll: scrollPage, navigate, key: pressKey, wait: waitSeconds, find: findText, select: selectOption, state: browserState, alive: vmAlive },
+  vm: { open: openBrowser, snapshot: snapshotPage, goto: gotoUrl, click: clickElement, type: typeInto, scroll: scrollPage, navigate, key: pressKey, wait: waitSeconds, find: findText, select: selectOption, state: browserState, alive: vmAlive, screenshot: screenshotPage, camera: cameraTest },
+  caps: (id) => (CAPABILITY_IDS as readonly string[]).includes(id) && isOn(id as CapabilityId),
+  demo: () => getEnv().DEMO_MODE,
   term: { exec: execInVm, write: writeFileInVm, read: readFileInVm, serve: serveInVm },
   search: [{ id: "tavily", label: "Tavily", run: tavilySearch }, { id: "exa", label: "Exa", run: exaSearch }],
   research,
@@ -86,6 +102,7 @@ export const defaultDeps: Deps = {
   },
   fetchPage: fetchPageText,
   vision: describeImages,
+  draw: drawImage,
   automations: {
     create: async (spec, nowMs) => {
       const r = await automationStore().create(spec, nowMs);
@@ -152,13 +169,16 @@ export async function* ensureVm(ctx: SubCtx): AsyncGenerator<CEvent, NonNullable
   }
   yield { kind: "step", agent, id, label: "Started a cloud computer", state: "ok", ms: Date.now() - t0 };
   yield { kind: "workspace", liveViewUrl: vm.liveViewUrl };
-  // Files written before the computer existed (the CSVs and notes of earlier research) are copied in, so TerminalPal can read them.
-  for (const [path, content] of Object.entries(session.files)) {
+  // Files written before the computer existed (the CSVs and notes of earlier research) are copied in, so Mikami can read them.
+  // and what the team built before an earlier computer closed (the preview's copy), so a build goes on where it was instead of starting over
+  const built = Object.entries(findWorkbench(session.id)?.build ?? {});
+  for (const [path, content] of [...Object.entries(session.files), ...built]) {
     try {
       await deps.term.write(vm.id, `/workspace/${path}`, content);
     } catch {
       /* the session copy is the source of truth */
     }
   }
+  if (built.length) yield { kind: "step", agent, id: `${id}-restore`, label: `Restored ${built.length} file${built.length === 1 ? "" : "s"} the team had built`, state: "ok" };
   return vm;
 }

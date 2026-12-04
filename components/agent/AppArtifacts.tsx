@@ -60,7 +60,7 @@ function Kpi({ label, value, sub, tone }: { label: string; value: string; sub?: 
 const Loading = () => <div className="space-y-3 p-4">{[0, 1, 2].map((i) => <div key={i} className="h-40 animate-pulse rounded-card bg-surface-2" />)}</div>;
 const NoteLink = ({ href, children }: { href: string; children: React.ReactNode }) => <Link href={href} target="_blank" className="text-accent hover:underline">{children}</Link>;
 
-/** The Newsroom as an artifact. The buttons hand a task to UltraPal; the paywall itself is still unlocked only by PromisePal. */
+/** The Newsroom as an artifact. The buttons hand a task to Kira; the paywall itself is still unlocked only by Soichiro. */
 export function NewsroomArtifact() {
   const { send, busy } = useAgent();
   const [items, setItems] = useState<Article[] | null>(null);
@@ -88,7 +88,7 @@ export function NewsroomArtifact() {
               <span className={`mt-0.5 shrink-0 rounded-full px-2.5 py-1 text-[11.5px] ${a.premium ? "bg-warn/15 text-warn" : "bg-ok/15 text-ok"}`}>{a.premium ? `PREMIUM · $${a.price}` : "FREE"}</span>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" disabled={busy} className={BTN} onClick={() => void send(a.premium ? `Unlock the premium Newsroom story "${a.slug}" with PromisePal, then summarise it in five bullet points.` : `Read the Newsroom story "${a.slug}" and summarise it in five bullet points.`)}>
+              <button type="button" disabled={busy} className={BTN} onClick={() => void send(a.premium ? `Unlock the premium Newsroom story "${a.slug}" with Soichiro, then summarise it in five bullet points.` : `Read the Newsroom story "${a.slug}" and summarise it in five bullet points.`)}>
                 {a.premium ? "Unlock and summarise" : "Summarise"}
               </button>
             </div>
@@ -127,7 +127,7 @@ export function DashboardArtifact() {
         <h2 className="font-serif text-[22px] text-fg">Dashboard</h2>
         <span className="ml-auto flex gap-2">
           <button type="button" className={BTN} onClick={reload}>Refresh</button>
-          <button type="button" className={BTN} disabled={busy} onClick={() => void send("Open the dashboard artifact and tell me what stands out: failing automations, money stuck open, anything unusual.")}>Ask UltraPal to read it</button>
+          <button type="button" className={BTN} disabled={busy} onClick={() => void send("Open the dashboard artifact and tell me what stands out: failing automations, money stuck open, anything unusual.")}>Ask Kira to read it</button>
         </span>
       </div>
       {empty && <p className="rounded-card border border-dashed border-line p-6 text-center text-[13px] text-fg-dim">Nothing to chart yet. <NoteLink href="/automations">Create an automation</NoteLink> or run a promise, and this fills in.</p>}
@@ -204,7 +204,7 @@ export function TimelineArtifact() {
           <span className="flex rounded-lg bg-surface-2 p-0.5" role="tablist" aria-label="Range">
             {(["24h", "7d"] as const).map((r) => <button key={r} type="button" role="tab" aria-selected={range === r} onClick={() => setRange(r)} className={`h-7 rounded-md px-2.5 text-[12.5px] ${range === r ? "bg-line text-fg" : "text-fg-muted hover:text-fg"}`}>{r === "24h" ? "24 hours" : "7 days"}</button>)}
           </span>
-          <button type="button" className={BTN} disabled={busy} onClick={() => void send("Open the timeline artifact and summarise what ran, what failed and what is coming next.")}>Ask UltraPal</button>
+          <button type="button" className={BTN} disabled={busy} onClick={() => void send("Open the timeline artifact and summarise what ran, what failed and what is coming next.")}>Ask Kira</button>
         </span>
       </div>
       <ChartCard title="Schedule" note="filled = ran, outline = planned, dots = events" legend={[{ label: "ok", color: "#519b53" }, { label: "failed", color: "#d2646e" }, { label: "warning", color: "#c9a14a" }, { label: "event", color: "#c9bda3" }]}>

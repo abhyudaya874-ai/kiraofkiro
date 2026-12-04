@@ -2,11 +2,14 @@ import type { ExamCard } from "@/lib/pals/card";
 import type { Bracket } from "@/lib/arena/bracket";
 import type { ArenaFinal, ContenderInfo, Facts, MatchResult, Mode, Outcome, Score } from "@/lib/arena/types";
 import type { ChartSpec } from "@/lib/charts/spec";
+import type { AppContestInfo, AppEntry, AppFinal, AppGroup } from "@/lib/arena/apps/types";
+import type { BlueprintCard } from "./blueprint";
 import type { DiffLine } from "./diff";
 import type { SituationCard } from "@/lib/pals/situation";
 import type { Source } from "@/lib/research/sources";
 
-export type AgentRole = "main" | "research" | "browser" | "terminal" | "promise" | "rival" | "superpal" | "situation" | "sandbox";
+/** `custom` is a shinigami the planner created and named for one blocker; its `title` is the name it was given (GLBShinigami, HandTrackShinigami...). */
+export type AgentRole = "main" | "research" | "browser" | "terminal" | "promise" | "rival" | "superpal" | "situation" | "sandbox" | "custom";
 export type RunState = "running" | "ok" | "error";
 
 /** Text the user selected on screen and added to the chat (Devin-style "Add to chat"). */
@@ -33,9 +36,9 @@ export type CEvent =
   | { kind: "term"; agent: string; id: string; command: string; state: RunState; out?: string; exit?: number; ms?: number }
   /** A file written (`patch` is the green/red diff against the old text) or read (`mode: "read"`, `patch` are numbered context rows). `preview` is the new text, capped. */
   | { kind: "file"; agent: string; id: string; path: string; created: boolean; adds: number; removes: number; preview: string; patch?: DiffLine[]; cut?: number; mode?: "write" | "read" }
-  /** A chart UltraPal chose for a workspace table. `spec.data` is the table's own rows; `note` says when the chosen type did not fit and another was drawn. */
+  /** A chart Kira chose for a workspace table. `spec.data` is the table's own rows; `note` says when the chosen type did not fit and another was drawn. */
   | { kind: "chart"; agent: string; id: string; spec: ChartSpec; note?: string; source?: string }
-  /** UltraPals Battle or Loop begins. `contenders` are the panels (in a loop, the rounds already planned; an adaptive loop adds them as it goes). */
+  /** Kira of Kiro Battle or Loop begins. `contenders` are the panels (in a loop, the rounds already planned; an adaptive loop adds them as it goes). */
   | { kind: "arena"; mode: Mode; plan: "auto" | "ai" | "manual"; scenario: string; question: string; max: number; adaptive: boolean; contenders: ContenderInfo[]; bracket?: Bracket }
   /** One event from inside one contender's own run (its agents, browser, terminal, files, answer). */
   | { kind: "contender"; id: string; e: CEvent }
@@ -56,6 +59,18 @@ export type CEvent =
   | { kind: "page"; url: string; title: string }
   /** The agent cannot go on without the person (a CAPTCHA, a sign-in): the live browser is theirs until they say to continue. */
   | { kind: "handoff"; agent: string; reason: string; need: "captcha" | "login" | "verification" | "asked"; url: string }
+  /** A created shinigami needs the person: choose an option (a stand-in, an alternative) or give an API key (`service` and the only `host` it goes to). */
+  | { kind: "approval"; agent: string; pal: string; ask: "choose" | "key"; question: string; options: { title: string; how: string; tradeoff?: string }[]; recommend: number; hardware: boolean; service?: string; host?: string; ideas?: { title: string; category: string; pitch: string; keeps: number }[]; round?: number }
+  /** What the team will build, drawn before it builds: the plan and its pictures, waiting for the person to approve or change it. */
+  | { kind: "blueprint"; card: BlueprintCard }
+  /** An agent's reply is still arriving: what it is writing (lib/computer/drafting.ts) and how much has come. Shown at once, never kept. */
+  | { kind: "drafting"; agent: string; label: string; chars: number }
+  /** An app contest (lib/arena/apps): the board, then each entry as it changes, each group's winner, the phase, and the result. */
+  | { kind: "app_contest"; info: AppContestInfo }
+  | { kind: "app_entry"; entry: AppEntry }
+  | { kind: "app_group"; group: AppGroup }
+  | { kind: "app_phase"; phase: string }
+  | { kind: "app_final"; final: AppFinal }
   | { kind: "answer"; delta: string }
   | { kind: "done"; used: number[]; model: string; ms: number }
   | { kind: "error"; message: string };

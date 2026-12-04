@@ -7,6 +7,10 @@ import { defaultDeps } from "@/lib/computer/ctx";
 import { loadPageContext } from "@/lib/computer/context";
 import { AgentBody, MAX_BODY_BYTES } from "@/lib/computer/request";
 import { modelDepsFor, parseChoice, roundsFor } from "@/lib/computer/models";
+import { parseHelper } from "@/lib/computer/shinigami";
+import { withWinnerContext } from "@/lib/computer/mentions";
+import { cardOf } from "@/lib/computer/blueprint";
+import { getBlueprint } from "@/lib/computer/blueprint-store";
 import { USER_TASK_STEPS } from "@/lib/computer/browser-agent";
 import { runMain } from "@/lib/computer/main-agent";
 import { endSession, getSession, hasSession } from "@/lib/computer/session";
@@ -17,7 +21,7 @@ import { allow } from "@/lib/research/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 600; // paywall unlocks run create -> live approval -> settle -> browser read; 300s was not enough
+export const maxDuration = 300; // the same in every route handler, so Vercel bundles them into one function that shares memory (docs/DECISIONS.md O83); Hobby's limit
 
 
 const ipOf = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
@@ -68,18 +72,24 @@ export async function POST(req: Request): Promise<Response> {
       const send = (e: unknown) => controller.enqueue(enc.encode(`data: ${JSON.stringify(e)}\n\n`));
       try {
         const choice = parseChoice(b.model);
-        const deps = { ...defaultDeps, model: modelDepsFor(defaultDeps.model, choice) };
+        // the shinigami bar sets the shinigami's models in a chat; a Battle keeps each team on its own pinned models, so its teams stay different
+        const helper = contest ? null : parseHelper(b.helper);
+        const deps = { ...defaultDeps, model: modelDepsFor(defaultDeps.model, choice), ...(helper ? { helperModel: modelDepsFor(defaultDeps.model, { level: helper }) } : {}) };
         if (mode.kind !== "chat") {
           // Autopilot drafts the scenarios now; otherwise the person's approved plan was already checked above.
           let plan = approved?.ok ? approved.plan : null;
           if (!plan) {
             send({ kind: "agent", id: "main", role: "main", title: PAL_NAMES.main, state: "running" });
             send({ kind: "step", agent: "main", id: "plan", label: mode.kind === "battle" ? "Choosing the teams and their predictions" : "Choosing the scenarios", state: "running" });
-            plan = (await proposePlan(mode.kind, mode.n, b.message, deps, req.signal)).plan;
+            // the drafter reads only the message, so the @-mentioned winners go with it; the teams get them through their own planner
+            plan = (await proposePlan(mode.kind, mode.n, withWinnerContext(b.message), deps, req.signal)).plan;
             send({ kind: "step", agent: "main", id: "plan", label: mode.kind === "battle" ? "Chose the teams and their predictions" : "Chose the scenarios", state: "ok" });
           }
           const arena = { open: () => getSession(undefined, closeBrowser), close: async (s: { id: string }) => { await endSession(s.id, closeBrowser); }, now: Date.now };
-          for await (const e of runArena(session, { prompt: b.message, plan, planMode: mode.plan, choice }, deps, arena, req.signal)) send(e);
+          // a contest that builds an app: every team gets the blueprint the person approved (and its card shows on the contest's run)
+          const bp = b.blueprint ? getBlueprint(b.blueprint) : null;
+          if (bp) send({ kind: "blueprint", card: cardOf(bp) });
+          for await (const e of runArena(session, { prompt: b.message, plan, planMode: mode.plan, choice, ...(bp ? { blueprint: bp } : {}) }, deps, arena, req.signal)) send(e);
           return;
         }
         const pageContext = await loadPageContext(b.path);

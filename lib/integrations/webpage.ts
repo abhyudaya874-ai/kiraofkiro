@@ -28,7 +28,7 @@ export async function fetchPageText(url: string, signal?: AbortSignal): Promise<
     }
     const sig = signal ? AbortSignal.any([AbortSignal.timeout(TIMEOUT_MS), signal]) : AbortSignal.timeout(TIMEOUT_MS);
     for (let hop = 0; hop <= MAX_HOPS; hop++) {
-      const res = await fetch(current, { redirect: "manual", signal: sig, headers: { "user-agent": "UltraPals/1.0 (+research reader)", accept: "text/html,application/json,text/plain;q=0.9,*/*;q=0.5" } });
+      const res = await fetch(current, { redirect: "manual", signal: sig, headers: { "user-agent": "Kira of Kiro/1.0 (+research reader)", accept: "text/html,application/json,text/plain;q=0.9,*/*;q=0.5" } });
       if (res.status >= 300 && res.status < 400) {
         const loc = res.headers.get("location");
         if (!loc) return degrade(`http ${res.status} without a location`);

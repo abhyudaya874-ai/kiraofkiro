@@ -22,7 +22,7 @@ function brain(calls: { sys: string; user: string; model: string }[], scenarios:
     const user = messages[1]?.content ?? "";
     calls.push({ sys, user, model });
     let reply = "{}";
-    if (sys.includes("You are UltraPal, the lead")) {
+    if (sys.includes("You are Kira, the lead")) {
       const who = /You are ([A-Za-z ]+?):/.exec(user)?.[1] ?? "Someone";
       const variation = /ROUND, "([^"]+)"/.exec(user)?.[1] ?? "";
       reply = JSON.stringify({ action: "answer", text: `[S${skillOf(who, variation)}] ${who}${variation ? ` / ${variation}` : ""} predicts fees near 12 percent, confidence 70 percent.` });
@@ -66,7 +66,7 @@ describe("Battle: contenders run, then a judged knockout", () => {
   it("runs every contender on its own session and model family, and closes every session", async () => {
     const { ev, closed, calls } = await run();
     expect(closed).toHaveLength(4);
-    const planners = calls.filter((c) => c.sys.includes("You are UltraPal, the lead"));
+    const planners = calls.filter((c) => c.sys.includes("You are Kira, the lead"));
     expect(new Set(planners.map((c) => c.model.split("/")[0])).size).toBeGreaterThanOrEqual(3);
     expect(ev.filter((e) => e.kind === "contender_done")).toHaveLength(4);
   });
@@ -109,7 +109,7 @@ describe("Battle: contenders run, then a judged knockout", () => {
     const real = s.deps.model.open as unknown as (p: string, m: string, x: { content: string }[]) => Promise<unknown>;
     // every team's first model refuses once; then see where each team goes next
     const open = (async (provider: string, model: string, messages: { content: string }[]) => {
-      if (messages[0].content.includes("You are UltraPal, the lead")) {
+      if (messages[0].content.includes("You are Kira, the lead")) {
         const who = /You are ([A-Za-z ]+?):/.exec(messages[1]?.content ?? "")?.[1] ?? "?";
         const tried = seen.get(who) ?? [];
         seen.set(who, [...tried, model]);
@@ -124,13 +124,13 @@ describe("Battle: contenders run, then a judged knockout", () => {
     expect(new Set(second).size).toBeGreaterThanOrEqual(3); // all falling onto the same next model would give two
     resetCooldowns();
   });
-  it("a team whose Pals found things but whose planner never answered is judged on those findings, not counted as having no report", async () => {
+  it("a team whose shinigami found things but whose planner never answered is judged on those findings, not counted as having no report", async () => {
     resetCooldowns();
     const s = setup();
     let skepticCalls = 0;
     const real = s.deps.model.open as unknown as (p: string, m: string, x: { content: string }[]) => Promise<unknown>;
     const open = (async (provider: string, model: string, messages: { content: string }[]) => {
-      if (messages[0].content.includes("You are UltraPal, the lead") && (messages[1]?.content ?? "").includes("You are Skeptic:")) {
+      if (messages[0].content.includes("You are Kira, the lead") && (messages[1]?.content ?? "").includes("You are Skeptic:")) {
         // the first round sends research out; after that no model answers at all (a bad minute on every provider)
         if (++skepticCalls === 1) return { ok: true as const, data: { provider, model, body: stream(sse(JSON.stringify({ action: "delegate", agent: "research", task: "find the fees" }))) } } as never;
         return { ok: false as const, degraded: true as const, reason: "provider http 500" } as never;
@@ -191,7 +191,7 @@ describe("Battle: contenders run, then a judged knockout", () => {
     const quiet = (async (provider: string, model: string, messages: { content: string }[]) => {
       const sys = messages[0].content;
       // the first contender's planner never gets an answer out: its stream is empty
-      if (sys.includes("You are UltraPal, the lead") && /You are Maximalist:/.test(messages[1]?.content ?? "")) return { ok: false as const, error: "no answer" } as never;
+      if (sys.includes("You are Kira, the lead") && /You are Maximalist:/.test(messages[1]?.content ?? "")) return { ok: false as const, error: "no answer" } as never;
       return (s.deps.model.open as unknown as (p: string, m: string, x: { content: string }[]) => Promise<unknown>)(provider, model, messages) as never;
     }) as never;
     const deps = { ...s.deps, model: { ...s.deps.model, open: quiet, hedge: 1 } };
@@ -232,7 +232,7 @@ describe("Loop: one team per round, different scenarios, until it is good enough
     const s = setup(["Worst realistic case", "Half the budget", "Hostile counterpart", "Fifth one"]);
     // rounds 3 and 4 get no answer out of any model (a bad minute on the free providers); before, two flat rounds ended the loop at round 4
     const flaky = (async (provider: string, model: string, messages: { content: string }[]) => {
-      if (messages[0].content.includes("You are UltraPal, the lead") && /ROUND, "(Half the budget|Hostile counterpart)"/.test(messages[1]?.content ?? "")) return { ok: false as const, degraded: true as const, reason: "groq http 429" } as never;
+      if (messages[0].content.includes("You are Kira, the lead") && /ROUND, "(Half the budget|Hostile counterpart)"/.test(messages[1]?.content ?? "")) return { ok: false as const, degraded: true as const, reason: "groq http 429" } as never;
       return (s.deps.model.open as unknown as (p: string, m: string, x: { content: string }[]) => Promise<unknown>)(provider, model, messages) as never;
     }) as never;
     const deps = { ...s.deps, model: { ...s.deps.model, open: flaky, hedge: 1 } };
@@ -248,7 +248,7 @@ describe("Loop: one team per round, different scenarios, until it is good enough
   it("later rounds are told what to beat", async () => {
     const s = setup(["Worst realistic case", "Half the budget", "Hostile counterpart"]);
     await collect(runArena(s.session, { prompt: "x scenario", plan, planMode: "auto", choice: { level: "standard" } }, s.deps, s.a));
-    const planners = s.calls.filter((c) => c.sys.includes("You are UltraPal, the lead"));
+    const planners = s.calls.filter((c) => c.sys.includes("You are Kira, the lead"));
     expect(planners[0].user).not.toContain("THE BEST REPORT SO FAR");
     expect(planners[1].user).toContain("THE BEST REPORT SO FAR");
     expect(planners[1].user).not.toContain("A judge found this weak"); // one report cannot be compared with itself
@@ -290,7 +290,7 @@ describe("pinsFor", () => {
 });
 
 describe("findingsReport", () => {
-  it("is what the team's Pals found, without the tasks or the notes that only say a Pal could not work", () => {
+  it("is what the team's shinigami found, without the tasks or the notes that only say a shinigami could not work", () => {
     const r = findingsReport([
       { from: "main", to: "research-1", text: "find the fees" },
       { from: "research-1", to: "main", text: "PayPal India charges 4.4% on international payments [1]." },

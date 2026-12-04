@@ -1,0 +1,574 @@
+{
+  "checksVersion": 1,
+  "winners": {
+    "total": 60,
+    "passed": 1,
+    "failed": 1,
+    "notRun": 58
+  },
+  "hybrids": {
+    "total": 30,
+    "passed": 0,
+    "failed": 0,
+    "notRun": 30
+  },
+  "rows": [
+    {
+      "name": "interactionkit",
+      "kind": "winner",
+      "status": "fail",
+      "score": 71,
+      "tries": 2,
+      "via": "local",
+      "seconds": 2128,
+      "level": "ultra",
+      "failed": [
+        "loads",
+        "looks"
+      ],
+      "judge": "Shows a basic interface with a circle and controls, but lacks the 17 gestures and interactive apps described.",
+      "picture": "interactionkit.jpg"
+    },
+    {
+      "name": "unitset",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "spookbnb",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "faxi",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "rumornet",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "impulsekit",
+      "kind": "winner",
+      "status": "pass",
+      "score": 100,
+      "tries": 1,
+      "via": "local",
+      "seconds": 689,
+      "level": "high",
+      "failed": [],
+      "judge": "It shows the ImpulseKit title, a theme selector set to Sugary Drinks, Go/No-Go buttons, a response input field, and a green stimulus card labeled Green Tea.",
+      "picture": "impulsekit.jpg"
+    },
+    {
+      "name": "seance",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "worldnotes",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "bluekai",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "donutamagotchi",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "typetodeath",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "splice",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "zombieblaster",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "frankenbook",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "prankix",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "lowkeygenius",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "hinters",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "darkledger",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "chimera",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "sentinel",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "hauntedhouse",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "eliza",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "hauntedportfolio",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "exorcist",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "champa",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "strangler",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "grimrepo",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "poltergeist",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "geospirits",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "ghostpipes",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "specterflow",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "chimeramatrix",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "zintro",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "fixit",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "protege",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "necromaniac",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "caps",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "prm",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "timejournal",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "mspaint",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "eerieweather",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "agileplanning",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "necroos",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "mairucli",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "legacystudio",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "zombieie",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "horrormovies",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "debatemaster",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "soulful",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "spookystylist",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "deathdealer",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "codecanvas",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "spamrescue",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "agentskeleton",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "ghostinthecode",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "studybuddy",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "promptbrain",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "symphony",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "kiromotivate",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "agapai",
+      "kind": "winner",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "spookbnb+impulsekit",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "interactionkit+hauntedhouse",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "eliza+necroos",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "frankenbook+lowkeygenius",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "seance+geospirits",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "typetodeath+ghostinthecode",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "mspaint+spookystylist",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "eerieweather+necromaniac",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "symphony+grimrepo",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "deathdealer+timejournal",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "zombieblaster+exorcist",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "hauntedportfolio+kiromotivate",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "sentinel+rumornet",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "champa+spamrescue",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "faxi+bluekai",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "donutamagotchi+darkledger",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "splice+prm",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "strangler+legacystudio",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "poltergeist+caps",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "ghostpipes+specterflow",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "chimeramatrix+horrormovies",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "zintro+agapai",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "fixit+zombieie",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "protege+studybuddy",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "hinters+debatemaster",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "codecanvas+agileplanning",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "mairucli+agentskeleton",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "soulful+prankix",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "promptbrain+unitset",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    },
+    {
+      "name": "worldnotes+chimera",
+      "kind": "hybrid",
+      "status": "not run",
+      "picture": null
+    }
+  ]
+}

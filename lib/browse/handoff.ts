@@ -154,7 +154,7 @@ export function resumeTask(h: Handoff, extra: string): string {
   ].filter(Boolean).join("\n");
 }
 
-/** Pure. What UltraPal tells the person when the browser needs them. Written in code so it is the same every time. */
+/** Pure. What Kira tells the person when the browser needs them. Written in code so it is the same every time. */
 export function handoffMessage(h: Pick<Handoff, "reason" | "notes">): string {
   const done = h.notes.length ? `\n\nSo far: ${h.notes.slice(-3).join("; ")}.` : "";
   return `I need your help in the browser. ${h.reason}${done}\n\nThe browser is open and you are in control. When you are done, tell me to continue (any message works) and I will pick up from there.`;

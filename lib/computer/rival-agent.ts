@@ -15,7 +15,7 @@ import { runSuperPals } from "./superpal-agent";
 const GEN_CACHE: NonNullable<GenDeps["cache"]> = new Map(); // same deal within 10 min: no second plan call, no second search
 
 /**
- * RivalPal: researches how THIS deal fails (Tavily + Exa), spawns cited rivals, attacks the real judge with their hostile worlds,
+ * Ryuk: researches how THIS deal fails (Tavily + Exa), spawns cited rivals, attacks the real judge with their hostile worlds,
  * and reports a ladder. It gathers and examines; it never decides a verdict and never touches money.
  */
 export async function* runRivalAgent(ctx: SubCtx, task: string): AsyncGenerator<CEvent, string> {
@@ -62,7 +62,7 @@ export async function* runRivalAgent(ctx: SubCtx, task: string): AsyncGenerator<
   yield { kind: "ladder", agent, card };
   yield* writeArtifact(ctx, "rivals.csv", csvOf(["archetype", "failure_class", "owner", "attack", "counter", "confidence", "source_url", "quote"], res.entries.flatMap((e) => e.rival.sources.map((s) => [e.rival.archetype, e.rival.failureClass, e.rival.thesisOwner, e.rival.attack, e.rival.counter.capability, e.confidence, s.url, s.quote]))));
   yield* writeArtifact(ctx, "exam-ladder.csv", csvOf(["axis", "metric", "observed", "bar", "status", "note"], card.rows.map((r) => [r.archetype, r.metric, r.observed, `${r.bar.op} ${r.bar.value} (${r.bar.provenance})`, r.status, r.note ?? ""])));
-  // Each SuperPal now sends its own ResearchPal to read what its rival publishes. The ladder is already on screen; this adds citations.
+  // Each Rem now sends its own Watari to read what its rival publishes. The ladder is already on screen; this adds citations.
   const withEvidence = yield* runSuperPals(ctx, card.superpals);
   if (withEvidence.some((r) => r.evidence)) {
     const final = { ...card, superpals: withEvidence };

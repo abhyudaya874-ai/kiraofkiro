@@ -1,22 +1,23 @@
 "use client";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useStickToBottom } from "@/components/thread/Dock";
-import { IconArrowDown, IconBoard, IconBolt, IconClock, IconGlobe, IconLayers, IconPlus } from "@/components/ui/icons";
-import { UltraOrb } from "@/components/orbs/Orbs";
+import { IconArrowDown, IconBoard, IconClock, IconGlobe, IconLayers, IconPlus } from "@/components/ui/icons";
+import { PactPair } from "@/components/orbs/Pact";
 import { ultraState } from "@/components/orbs/mood";
 import { heroLine, heroTitle } from "@/components/arena/cast";
 import { ModeCast } from "@/components/arena/ModeCast";
 import { PAL_NAMES } from "@/lib/computer/pals";
 import { useAgent } from "./AgentProvider";
+import { IdeaGrid } from "./IdeaGrid";
 import { PromptBox } from "./PromptBox";
 import { fillPrompt } from "./prompt-model";
 import { APP_ARTIFACTS } from "./panel-model";
 import { RunView } from "./RunView";
 import { SUGGESTION_CAPTION, startsAtOnce, suggestionsFor } from "./suggestions";
 
-const HERO_LINE = "Research the web, drive a live browser, run commands, and move sandbox money only when a verdict computed in code says so.";
+const HERO_LINE = "Name what you want built. Kira and the shinigami research the web, drive a live browser, run commands and build it, screen by screen.";
 
-/** The main screen: UltraPal as a full-width chat. Artifacts open in the panel on the right (see ArtifactPanel). */
+/** The main screen: Kira as a full-width chat. Artifacts open in the panel on the right (see ArtifactPanel). */
 export function AgentHome() {
   const { runs, busy, newChat, panel, openTab, openApp, send, mode } = useAgent();
   const scroller = useRef<HTMLDivElement>(null);
@@ -24,17 +25,20 @@ export function AgentHome() {
   const stick = useStickToBottom(scroller, size);
   const hasTabs = panel.tabs.length > 0;
   const ultra = useMemo(() => ultraState(runs.at(-1), busy), [runs, busy]);
+  // the idea grid's columns: the screen widens with them (one box, two, three side by side)
+  const [cols, setCols] = useState(1);
+  const width = cols >= 3 ? "max-w-[1440px]" : cols === 2 ? "max-w-[1120px]" : "max-w-[760px]";
 
   if (runs.length === 0) {
     return (
       <main className="h-full overflow-y-auto" data-testid="agent-home">
-        <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col justify-center gap-6 px-6 py-10">
+        <div className={`mx-auto flex min-h-full w-full ${width} flex-col justify-center gap-6 px-6 py-10 transition-[max-width] duration-300`}>
           <header>
             <ModeCast mode={mode} state={ultra} />
             <h1 className="font-serif text-[40px] leading-tight text-fg" data-testid="hero-title">{heroTitle(mode, PAL_NAMES.main)}</h1>
             <p className="mt-1 text-[15px] text-fg-muted" data-testid="hero-line">{heroLine(mode, HERO_LINE)}</p>
           </header>
-          <PromptBox variant="hero" placeholder="Ask, build, research, or paste a screenshot…" />
+          <IdeaGrid placeholder="Name an app to build, a question to ask, or paste a screenshot…" onCols={setCols} />
           <div>
             {SUGGESTION_CAPTION[mode.kind] && <p className="mb-2 text-[12px] font-medium uppercase tracking-wide text-fg-dim" data-testid="suggestion-caption">{SUGGESTION_CAPTION[mode.kind]}</p>}
             <ul key={mode.kind} className="grid gap-2 sm:grid-cols-2" aria-label="Suggestions" data-testid="suggestions" data-mode={mode.kind}>
@@ -42,7 +46,6 @@ export function AgentHome() {
                 <li key={s.text} className="fade-in">
                   <button type="button" onClick={() => (startsAtOnce(mode.kind) ? void send(s.text) : fillPrompt(s.text))} disabled={busy} className="press h-full w-full rounded-card border border-dashed border-bone-line bg-card px-3.5 py-3 text-left text-[13.5px] leading-snug text-fg-muted transition-colors hover:border-dock-line hover:bg-surface hover:text-fg disabled:opacity-50">
                     {s.text}
-                    {s.automation && <span className="mt-1.5 flex items-center gap-1 text-[11.5px] text-fg-dim"><IconBolt className="size-3" />Creates an automation</span>}
                   </button>
                 </li>
               ))}
@@ -66,7 +69,7 @@ export function AgentHome() {
   return (
     <main className="chat-dim flex h-full min-h-0 flex-col" data-testid="agent-home">
       <header className="flex h-14 shrink-0 items-center gap-2 px-4">
-        <UltraOrb size={36} state={ultra} />
+        <PactPair size={36} />
         <h1 className="text-[15px] font-medium text-fg">{PAL_NAMES.main}</h1>
         <span className="text-[12px] text-fg-dim">{busy ? "working…" : "ready"}</span>
         <span className="ml-auto flex items-center gap-1">

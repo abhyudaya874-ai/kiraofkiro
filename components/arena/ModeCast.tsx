@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { UltraOrb } from "@/components/orbs/Orbs";
+import { PerchedLead } from "@/components/orbs/Pact";
 import type { UltraState } from "@/components/orbs/mood";
 import { useLast, usePresent } from "@/components/ui/presence";
 import type { ArenaMode } from "@/lib/arena/mode";
@@ -11,10 +11,10 @@ import { LoopCast } from "./LoopCast";
 const LEAVE_MS = 300;
 
 /**
- * The picture at the top of the empty home screen. UltraPal stays where it always was (the same orb at the same size, so it is never rebuilt). When the
+ * The picture at the top of the empty home screen. Kira stays where it always was (the same orb at the same size, so it is never rebuilt). When the
  * mode is Battle or Loop, a preview of that mode opens beside it, with one orb for each team or round that is picked: Battle shows its teams
- * and a short knockout, Loop shows its rounds taking their turns. Switch back to chat and it folds away. While the preview plays UltraPal
- * looks busy, and when it has played through UltraPal settles.
+ * and a short knockout, Loop shows its rounds taking their turns. Switch back to chat and it folds away. While the preview plays Kira
+ * looks busy, and when it has played through Kira settles.
  */
 export function ModeCast({ mode, state }: { mode: ArenaMode; state: UltraState }) {
   const arena = mode.kind !== "chat";
@@ -26,7 +26,7 @@ export function ModeCast({ mode, state }: { mode: ArenaMode; state: UltraState }
 
   return (
     <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:gap-6">
-      <UltraOrb size={120} state={arena && playing ? "working" : state} className="-ml-2 mb-1" />
+      <PerchedLead size={120} state={arena && playing ? "working" : state} className="-ml-2 mb-1" />
       <div className="snap-grow w-full min-w-0 sm:w-auto sm:flex-1" data-testid="mode-cast" data-open={arena} data-kind={kind ?? "chat"} inert={!arena}>
         <div className="pb-1 pl-1 pr-6 pt-3">
           {present && (kind === "battle" || kind === "loop") && count !== null && (

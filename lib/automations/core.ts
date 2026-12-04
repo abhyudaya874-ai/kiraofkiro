@@ -136,7 +136,7 @@ export function newAutomation(spec: Spec, id: string, now: number): Automation {
   return { ...spec, id, createdAtMs: now, nextRunMs: spec.enabled ? scheduleNext(spec, now) : null, runLog: [], runs: [] };
 }
 
-/** Pure. Words that mean the person asked for something to repeat. UltraPal may only create an automation when the user's own message has one. */
+/** Pure. Words that mean the person asked for something to repeat. Kira may only create an automation when the user's own message has one. */
 export const asksForSchedule = (message: string): boolean =>
   /\b(?:(?:every|each)\s+(?:other\s+|\d+\s*)?(?:minutes?|mins?|hours?|hrs?|days?|mornings?|afternoons?|evenings?|nights?|weeks?|weekdays?|weekends?|months?|mon(?:day)?s?|tue(?:s|sday)?s?|wed(?:nesday)?s?|thu(?:rs|rsday)?s?|fri(?:day)?s?|sat(?:urday)?s?|sun(?:day)?s?)|daily|weekly|hourly|monthly|nightly|mornings?|evenings?|recurring|schedule[ds]?|automat(?:e|ion|ically)|remind me|on repeat|regularly|keep (?:checking|watching|monitoring))\b/i.test(message);
 

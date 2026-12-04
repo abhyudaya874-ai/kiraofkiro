@@ -1,0 +1,10 @@
+.env*
+!env.example
+.data
+.vitest
+.next
+.next-dev
+node_modules
+*.zip
+.devin/ledger.md
+.devin/hook-debug.log

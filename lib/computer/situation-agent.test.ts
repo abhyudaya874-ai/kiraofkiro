@@ -47,8 +47,8 @@ const card = (ev: Awaited<ReturnType<typeof collect>>["ev"]) => {
   return c.card;
 };
 
-describe("SituationPal as a Case Desk", () => {
-  it("finds rails the seeds do not have (Lemon Squeezy), each cited, and gives each its own Pal", async () => {
+describe("Matsuda as a Case Desk", () => {
+  it("finds rails the seeds do not have (Lemon Squeezy), each cited, and gives each its own shinigami", async () => {
     const { ev } = await collect(runSituationAgent(ctx(brain()), "digital reports sold worldwide, with tax handled"));
     const c = card(ev);
     expect(c.discovered).toEqual([expect.objectContaining({ id: "lemon-squeezy", name: "Lemon Squeezy", url: PAGE.url })]);

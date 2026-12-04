@@ -13,7 +13,10 @@
     "test:api": "npx newman run postman/collection.json -e postman/environment.local.json",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "lint": "eslint"
+    "lint": "eslint",
+    "live:build": "node --env-file=.env.local node_modules/vitest/vitest.mjs run --config vitest.live.config.mts scripts/build-check.live.ts",
+    "live:kit": "node node_modules/vitest/vitest.mjs run --config vitest.live.config.mts scripts/kit.live.ts",
+    "winners:board": "tsx scripts/winners-scoreboard.mts"
   },
   "dependencies": {
     "@bryntum/scheduler": "npm:@bryntum/scheduler-trial@7.3.8",

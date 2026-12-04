@@ -12,7 +12,7 @@ const ctx = (searchRun: (q: string) => Promise<unknown>) =>
   ({ agent: "rival-1", session: mkSession(), deps: mkDeps(scripted(["x"]).open, { search: [{ id: "tavily", label: "Tavily", run: searchRun as never }, { id: "exa", label: "Exa", run: searchRun as never }] as never }) });
 
 describe("runSuperPals", () => {
-  it("gives every SuperPal its own ResearchPal: RivalPal -> SuperPal -> ResearchPal, each hop admitted", async () => {
+  it("gives every Rem its own Watari: Ryuk -> Rem -> Watari, each hop admitted", async () => {
     const { ev } = await collect(runSuperPals(ctx(async () => ok([page("Stripe, Shopify, Apple Pay, Adyen, Wise, Klarna, Coinbase x402 and Square all publish sandbox docs for developers.")])), rows()));
     const agents = ev.filter((e) => e.kind === "agent");
     const ids = (role: string, parent: (p: string) => boolean) => new Set(agents.flatMap((e) => (e.kind === "agent" && e.role === role && e.parent && parent(e.parent) ? [e.id] : [])));

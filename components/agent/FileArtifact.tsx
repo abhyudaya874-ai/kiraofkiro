@@ -81,7 +81,7 @@ export function FileArtifact({ path, content, write, read }: { path: string; con
               ))}
             </span>
           )}
-          {kind === "csv" && <button type="button" disabled={busy} onClick={() => void send(`Chart ${displayName(path)} with the best-fitting chart type and tell me what it shows.`)} className="mr-1 h-7 rounded-full border border-line bg-surface px-3 text-[12.5px] text-fg-muted hover:bg-surface-2 hover:text-fg disabled:opacity-50" title="UltraPal picks the chart type that fits this table">Chart it</button>}
+          {kind === "csv" && <button type="button" disabled={busy} onClick={() => void send(`Chart ${displayName(path)} with the best-fitting chart type and tell me what it shows.`)} className="mr-1 h-7 rounded-full border border-line bg-surface px-3 text-[12.5px] text-fg-muted hover:bg-surface-2 hover:text-fg disabled:opacity-50" title="Kira picks the chart type that fits this table">Chart it</button>}
           <button type="button" onClick={() => void copy()} aria-label="Copy file text" title="Copy" className="grid size-8 place-items-center rounded-lg text-fg-muted hover:bg-surface-2 hover:text-fg">{copied ? <IconCheck className="size-4 text-ok" /> : <IconCopy className="size-4" />}</button>
           <button type="button" onClick={download} aria-label="Download file" title="Download" className="grid size-8 place-items-center rounded-lg text-fg-muted hover:bg-surface-2 hover:text-fg"><IconDownload className="size-4" /></button>
         </span>

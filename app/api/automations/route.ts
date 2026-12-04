@@ -7,6 +7,7 @@ import { getEnv } from "@/lib/env";
 import { allow } from "@/lib/research/rate-limit";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 300; // the same in every route handler, so Vercel bundles them into one function that shares memory (docs/DECISIONS.md O83); Hobby's limit
 
 const ipOf = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
 const Id = z.string().uuid();
@@ -27,7 +28,7 @@ export async function GET(req: Request): Promise<Response> {
   return Response.json({ ...meta, automations: (await store.list()).map((a) => toPublic(a, now, false)) });
 }
 
-/** Creates an automation. It runs the whole agent team unattended (everyone but PromisePal), so the limits in core.ts apply. */
+/** Creates an automation. It runs the whole agent team unattended (everyone but Soichiro), so the limits in core.ts apply. */
 export async function POST(req: Request): Promise<Response> {
   if (!allow(`automations:${ipOf(req)}`, Date.now(), 12)) return Response.json({ error: "slow down: 12 changes per minute" }, { status: 429, headers: { "Retry-After": "30" } });
   const p = Spec.safeParse(await req.json().catch(() => null));

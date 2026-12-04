@@ -7,7 +7,7 @@ const fold = (evs: CEvent[]) => evs.reduce(applyCEvent, newRun("r", "p"));
 const agent = (id: string, role: "research" | "rival" | "superpal" | "terminal", parent?: string): CEvent => ({ kind: "agent", id, role, title: id, state: "ok", parent });
 
 describe("processLabel", () => {
-  it("says Worked when no subagent did anything", () => expect(processLabel(fold([{ kind: "agent", id: "main", role: "main", title: "UltraPal", state: "running" }]))).toBe("Worked"));
+  it("says Worked when no subagent did anything", () => expect(processLabel(fold([{ kind: "agent", id: "main", role: "main", title: "Kira", state: "running" }]))).toBe("Worked"));
   it("one subagent, no messages", () => expect(processLabel(fold([agent("research-1", "research")]))).toBe("Ran a subagent"));
   it("many subagents with commands and messages", () => {
     const r = fold([
@@ -44,6 +44,6 @@ describe("disclosureRows", () => {
     expect(rows.map((r) => r.agent.id).sort()).toEqual(["a-1", "b-1"]);
   });
   it("excludes the main agent", () => {
-    expect(disclosureRows(fold([{ kind: "agent", id: "main", role: "main", title: "UltraPal", state: "running" }, agent("research-1", "research", "main")])).map((r) => r.agent.id)).toEqual(["research-1"]);
+    expect(disclosureRows(fold([{ kind: "agent", id: "main", role: "main", title: "Kira", state: "running" }, agent("research-1", "research", "main")])).map((r) => r.agent.id)).toEqual(["research-1"]);
   });
 });

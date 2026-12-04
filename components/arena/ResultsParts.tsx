@@ -5,7 +5,6 @@ import { CiteCard } from "@/components/agent/CiteCard";
 import { fileTab } from "@/components/agent/panel-model";
 import { Heatmap, RadarChart, SERIES } from "@/components/charts/Charts";
 import { FlatOrb } from "@/components/orbs/Orbs";
-import { lookFor } from "@/components/orbs/palette";
 import { HoverCard } from "@/components/ui/HoverCard";
 import { SiteAvatar } from "@/components/ui/SiteChip";
 import { dimGrid, type Entry } from "@/lib/arena/explain";
@@ -98,7 +97,7 @@ export function Voices({ list, winnerId, place }: { list: readonly ContenderStat
         return (
           <li key={c.info.id} className="space-y-3">
             <div className="flex items-center gap-2.5">
-              <FlatOrb size={22} look={lookFor(c.info.id, "battle")} interactive={false} />
+              <FlatOrb size={22} who={c.info.id} role="battle" interactive={false} />
               <h4 className={`text-[14px] ${c.info.id === winnerId ? "font-medium text-fg" : "text-fg-muted"}`}>{c.info.name}</h4>
               <span className="text-[12.5px] text-fg-dim">{[place?.(c.info.id), c.score ? `${c.score.total} out of 10` : null].filter(Boolean).join(" · ")}</span>
             </div>

@@ -1,6 +1,6 @@
 # Deploying on Render (and what it costs)
 
-UltraPals runs as **one Render web service**: the UI, the API routes, the long agent streams and the in-process automations timer. Live demo: <https://ultrapals.onrender.com>.
+Kira of Kiro runs as **one Render web service**: the UI, the API routes, the long agent streams and the in-process automations timer. Live demo: <https://ultrapals.onrender.com>.
 
 ## Why a server and not a serverless host
 

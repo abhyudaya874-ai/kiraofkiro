@@ -1,4 +1,4 @@
-/** Shared shapes for UltraPals Battle and Loop. Plain data only: these travel in the event stream. */
+/** Shared shapes for Kira of Kiro Battle and Loop. Plain data only: these travel in the event stream. */
 export type Tool = "research" | "browser" | "terminal";
 export type Mode = "battle" | "loop";
 export const DIMENSIONS = ["evidence", "consistency", "calibration", "actionability", "fit"] as const;

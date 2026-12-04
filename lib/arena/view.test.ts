@@ -102,7 +102,7 @@ describe("statusText", () => {
   const c = (...ev: CEvent[]) => reduce([start, ...ev]).contenders[0];
   it("waits until it has a turn", () => expect(statusText(c())).toBe("Waiting for a turn"));
   it("names the step that is running", () => {
-    expect(statusText(c(wrap({ kind: "agent", id: "research-1", role: "research", title: "ResearchPal", state: "running" }), wrap({ kind: "step", agent: "research-1", id: "s", label: "Searching the web", state: "running" })))).toBe("Searching the web");
+    expect(statusText(c(wrap({ kind: "agent", id: "research-1", role: "research", title: "Watari", state: "running" }), wrap({ kind: "step", agent: "research-1", id: "s", label: "Searching the web", state: "running" })))).toBe("Searching the web");
   });
   it("says it is writing once the answer streams", () => expect(statusText(c(wrap({ kind: "answer", delta: "Fees" })))).toBe("Writing its report"));
   it("reports the score when it is done, and a stop when it failed", () => {

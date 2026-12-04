@@ -5,7 +5,7 @@ import { allow } from "@/lib/research/rate-limit";
 import { same } from "@/lib/automations/token";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 600;
+export const maxDuration = 300; // the same in every route handler, so Vercel bundles them into one function that shares memory (docs/DECISIONS.md O83); Hobby's limit
 
 /**
  * Runs the one most overdue automation, if any. For a host that wakes the app from outside (a cron job, Render's scheduler) instead of

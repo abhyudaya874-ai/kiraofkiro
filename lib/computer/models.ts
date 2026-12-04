@@ -3,7 +3,7 @@ import type { ModelDeps, ModelRef } from "./model";
 
 /**
  * What the model pill in the input box means. It is honest about what it does: it changes WHICH of the allowlisted free models go first,
- * how many race on each call and how many planning rounds UltraPal gets. It never reaches a model that is not already on the roster.
+ * how many race on each call and how many planning rounds Kira gets. It never reaches a model that is not already on the roster.
  */
 export const LEVELS = ["light", "standard", "high", "ultra"] as const;
 export type Level = (typeof LEVELS)[number];
@@ -25,13 +25,15 @@ interface LevelInfo {
   hedge: number;
   rounds: number;
 }
+// Labels are Death Note characters, weakest to strongest: Misa, Near, L, Light. Only the label changed; the ids (light, standard, high, ultra)
+// stay, because saved automations, requests and tests carry them. So the id `light` shows "Misa" and the label "Light" belongs to `ultra`.
 export const LEVEL_INFO: Record<Level, LevelInfo> = {
   // Light races Groq's fastest model against Google's: two providers, so one provider's bad minute does not slow both racers
-  light: { label: "Light", lead: "GPT-OSS 20B", blurb: "for quick answers. Lowest usage.", first: ["openai/gpt-oss-20b", "gemini-3.5-flash-lite", "qwen/qwen3.8-27b"], hedge: 2, rounds: 4 },
-  standard: { label: "Standard", lead: "Free model rotation", blurb: "for balanced speed and depth. Spreads the load across every provider.", first: [], hedge: 2, rounds: 6 },
-  high: { label: "High", lead: "GPT-OSS 120B", blurb: "for deeper reasoning on harder tasks. Higher usage.", first: ["openai/gpt-oss-120b", "nvidia/nemotron-3-ultra-550b-a55b", "gemini-3-flash-preview"], hedge: 2, rounds: 6 },
+  light: { label: "Misa", lead: "GPT-OSS 20B", blurb: "for quick answers. Lowest usage.", first: ["openai/gpt-oss-20b", "gemini-3.5-flash-lite", "qwen/qwen3.8-27b"], hedge: 2, rounds: 4 },
+  standard: { label: "Near", lead: "Free model rotation", blurb: "for balanced speed and depth. Spreads the load across every provider.", first: [], hedge: 2, rounds: 6 },
+  high: { label: "L", lead: "GPT-OSS 120B", blurb: "for deeper reasoning on harder tasks. Higher usage.", first: ["openai/gpt-oss-120b", "nvidia/nemotron-3-ultra-550b-a55b", "gemini-3-flash-preview"], hedge: 2, rounds: 6 },
   // Ultra's three racers are three model families: NVIDIA, OpenAI's open weights and Google
-  ultra: { label: "Ultra", lead: "Nemotron 3 Ultra 550B", blurb: "for maximum effort and thoroughness. Races three models, plans up to 8 rounds. Highest usage.", first: ["nvidia/nemotron-3-ultra-550b-a55b", "openai/gpt-oss-120b", "gemini-3-flash-preview"], hedge: 3, rounds: 8 },
+  ultra: { label: "Light", lead: "Nemotron 3 Ultra 550B", blurb: "for maximum effort and thoroughness. Races three models, plans up to 8 rounds. Highest usage.", first: ["nvidia/nemotron-3-ultra-550b-a55b", "openai/gpt-oss-120b", "gemini-3-flash-preview"], hedge: 3, rounds: 8 },
 };
 
 /** The models a person can pin in "Custom". Mirrors the server roster; the server refuses anything not on it. */
@@ -92,7 +94,7 @@ export function preferFirst(models: readonly ModelRef[], ids: readonly string[])
 }
 
 /**
- * Pure. The roster the whole run uses. The roster keeps every model (SituationPal's blind check needs a second model family), only the
+ * Pure. The roster the whole run uses. The roster keeps every model (Matsuda's blind check needs a second model family), only the
  * order changes. A pinned model that is not on the base roster is ignored, so a forged request cannot reach a model the server did not allow.
  */
 export function modelDepsFor(base: ModelDeps, choice: ModelChoice): ModelDeps {
@@ -117,7 +119,7 @@ export function browsingDeps(base: ModelDeps): ModelDeps {
   return base.rotate === false ? base : { ...base, models: preferFirst(base.models, BROWSING_FIRST), rotate: false };
 }
 
-/** Pure. How many planning rounds UltraPal gets. A pinned model uses the Standard budget. */
+/** Pure. How many planning rounds Kira gets. A pinned model uses the Standard budget. */
 export const roundsFor = (choice: ModelChoice): number => (choice.pin ? LEVEL_INFO.standard.rounds : LEVEL_INFO[choice.level].rounds);
 
 /** Pure. The pill text and the popover headline for a choice. */

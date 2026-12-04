@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Canonical node kinds. Display names (UltraPal, SuperPals, ResearchPal ...) live in lib/computer/pals.ts. */
+/** Canonical node kinds. Display names (Kira, Rems, Watari ...) live in lib/computer/pals.ts. */
 export const Kind = z.enum(["root", "pal", "research", "browser", "terminal", "observe"]);
 export type Kind = z.infer<typeof Kind>;
 /** script = deterministic executor, 0 LLM calls. loop = an LLM-driven worker that spends calls. */

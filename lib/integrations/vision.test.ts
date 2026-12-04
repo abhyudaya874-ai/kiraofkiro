@@ -15,6 +15,11 @@ describe("vision models", () => {
     expect(g.messages[0].content).toEqual([{ type: "text", text: "What is here?" }, { type: "image_url", image_url: { url: "data:image/png;base64,AAAA" } }]);
     expect(visionBody("google/gemma-4-31b-it:free", "x", [img])).not.toHaveProperty("reasoning_effort");
   });
+  it("give a long answer the room it asks for, and NVIDIA's thinking model room to think first", () => {
+    expect(visionBody("gemini-3-flash-preview", "x", [img], "gemini", 2200).max_tokens).toBe(2200);
+    expect(visionBody("nvidia/nemotron-3.5-super-vl-120b-a12b", "x", [img, img], "nvidia").max_tokens).toBe(2900);
+    expect(VISION_MODELS[1]).toEqual({ provider: "nvidia", model: "nvidia/nemotron-3.5-super-vl-120b-a12b" });
+  });
   it("read the reply's text, and call an empty one empty", () => {
     expect(visionText({ choices: [{ message: { content: " A dark sidebar. ", role: "assistant", extra_content: {} } }] })).toBe("A dark sidebar.");
     expect(visionText({ choices: [{ message: { content: "" } }] })).toBeNull();

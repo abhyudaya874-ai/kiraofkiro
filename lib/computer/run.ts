@@ -4,6 +4,8 @@ import type { Source } from "@/lib/research/sources";
 import type { Bracket } from "@/lib/arena/bracket";
 import type { ArenaFinal, ContenderInfo, Facts, MatchResult, Mode, Outcome, Score } from "@/lib/arena/types";
 import type { ChartSpec } from "@/lib/charts/spec";
+import type { AppContestState } from "@/lib/arena/apps/types";
+import type { BlueprintCard } from "./blueprint";
 import type { DiffLine } from "./diff";
 import type { AgentRole, Attachment, CEvent, RunState } from "./events";
 import { hostOfUrl, type Visit } from "./visits";
@@ -81,6 +83,8 @@ export interface AgentRow {
   reasoning: string;
   terms: TermBlock[];
   files: FileEdit[];
+  /** Its reply is still arriving: what it is writing and how many characters have come (lib/computer/drafting.ts). Gone once the reply is in. */
+  draft?: { label: string; chars: number };
 }
 /** The latest model call of one agent: what the model was given and wrote, and how much it can hold. */
 export interface UsageNote {
@@ -107,7 +111,7 @@ export interface ModelUse {
   exact: boolean;
 }
 export interface RunUsage {
-  /** The latest call of each agent ("main" is UltraPal). A prompt plus its reply is how much of the model's window that agent is using now. */
+  /** The latest call of each agent ("main" is Kira). A prompt plus its reply is how much of the model's window that agent is using now. */
   byAgent: Record<string, UsageNote>;
   /** Tokens spent by every finished call in the run, prompts and replies. */
   tokens: number;
@@ -181,12 +185,18 @@ export interface Run {
   page?: { url: string; title: string };
   exam?: ExamCard;
   situation?: SituationCard;
-  /** Charts UltraPal drew from workspace tables. */
+  /** Charts Kira drew from workspace tables. */
   charts?: ChartItem[];
   /** Set when this run was a Battle or a Loop. */
   arena?: ArenaState;
   /** Set when the browser agent stopped for the person (a CAPTCHA, a sign-in): what they have to do and where. */
   handoff?: { reason: string; need: "captcha" | "login" | "verification" | "asked"; url: string; agent: string };
+  /** A created shinigami is waiting for the person to choose an option or give a key. */
+  approval?: Omit<Extract<CEvent, { kind: "approval" }>, "kind">;
+  /** What the team will build, with its pictures, waiting for the person (the card updates in place when they edit it). */
+  blueprint?: BlueprintCard;
+  /** An app Battle or Loop (every kind but research): its board. */
+  appContest?: AppContestState;
   /** Tokens: the latest call of each agent and the total. Built only from `usage` events. */
   usage?: RunUsage;
   /** Every search made and page read by any agent, in order. Perplexity-style "sites searched". */
@@ -213,6 +223,10 @@ function onAgent(r: Run, id: string, f: (a: AgentRow) => AgentRow): Run {
   return { ...r, agents: upsert(r.agents, next), timeline: cur || r.timeline.some((t) => t.t === "agent" && t.id === id) ? r.timeline : [...r.timeline, { t: "agent", id }] };
 }
 
+/** Pure. The run without `agent`s draft (its reply came in). Unchanged when it had none. */
+const undraft = (r: Run, agent: string): Run => (r.agents.some((a) => a.id === agent && a.draft) ? { ...r, agents: r.agents.map((a) => (a.id === agent ? { ...a, draft: undefined } : a)) } : r);
+const undraftAll = (r: Run): Run => (r.agents.some((a) => a.draft) ? { ...r, agents: r.agents.map((a) => (a.draft ? { ...a, draft: undefined } : a)) } : r);
+
 /** Pure reducer. Events for an agent that has not announced itself still land (a blank row is created), so ordering bugs never drop work. */
 export function applyCEvent(r: Run, e: CEvent): Run {
   switch (e.kind) {
@@ -230,7 +244,10 @@ export function applyCEvent(r: Run, e: CEvent): Run {
       return onAgent(r, e.agent, (a) => ({ ...a, steps: upsert(a.steps, { id: e.id, label: e.label, state: e.state, detail: e.detail, ms: e.ms }) }));
     case "reasoning":
       return onAgent(r, e.agent, (a) => ({ ...a, reasoning: a.reasoning + e.delta }));
+    case "drafting":
+      return onAgent(r, e.agent, (a) => ({ ...a, draft: { label: e.label, chars: e.chars } }));
     case "usage": {
+      r = undraft(r, e.agent);
       const cur = r.usage ?? { byAgent: {}, tokens: 0, calls: 0 };
       const prev = cur.byAgent[e.agent];
       const note: UsageNote = { prompt: e.prompt, completion: e.completion, window: e.window, model: e.model, provider: e.provider, exact: e.exact, calls: (prev?.calls ?? 0) + 1 };
@@ -294,6 +311,26 @@ export function applyCEvent(r: Run, e: CEvent): Run {
       return { ...r, liveViewUrl: e.liveViewUrl };
     case "handoff":
       return { ...r, handoff: { reason: e.reason, need: e.need, url: e.url, agent: e.agent } };
+    case "approval":
+      return { ...r, approval: { agent: e.agent, pal: e.pal, ask: e.ask, question: e.question, options: e.options, recommend: e.recommend, hardware: e.hardware, service: e.service, host: e.host, ideas: e.ideas, round: e.round } };
+    case "blueprint":
+      return { ...r, blueprint: e.card };
+    case "app_contest":
+      return { ...r, appContest: { ...e.info, phase: "running", entries: [], groups: [] } };
+    case "app_entry": {
+      if (!r.appContest) return r;
+      const prev = r.appContest.entries.find((x) => x.id === e.entry.id);
+      return { ...r, appContest: { ...r.appContest, entries: upsert(r.appContest.entries, prev ? { ...prev, ...e.entry } : e.entry) } };
+    }
+    case "app_group": {
+      if (!r.appContest) return r;
+      const prev = r.appContest.groups.find((x) => x.id === e.group.id);
+      return { ...r, appContest: { ...r.appContest, groups: upsert(r.appContest.groups, prev ? { ...prev, ...e.group } : e.group) } };
+    }
+    case "app_phase":
+      return r.appContest ? { ...r, appContest: { ...r.appContest, phase: e.phase } } : r;
+    case "app_final":
+      return r.appContest ? { ...r, appContest: { ...r.appContest, phase: "done", final: e.final } } : r;
     case "page": {
       const host = hostOfUrl(e.url);
       const seen = r.visits.some((v) => v.action === "read" && v.url === e.url);
@@ -304,9 +341,9 @@ export function applyCEvent(r: Run, e: CEvent): Run {
     case "answer":
       return { ...r, answer: r.answer + e.delta };
     case "done":
-      return { ...r, status: "done", used: e.used, model: e.model, ms: e.ms, ...(r.usage ? { usage: settleUsage(r.usage) } : {}) };
+      return { ...undraftAll(r), status: "done", used: e.used, model: e.model, ms: e.ms, ...(r.usage ? { usage: settleUsage(r.usage) } : {}) };
     case "error":
-      return { ...r, status: "error", error: e.message, ...(r.usage ? { usage: settleUsage(r.usage) } : {}) };
+      return { ...undraftAll(r), status: "error", error: e.message, ...(r.usage ? { usage: settleUsage(r.usage) } : {}) };
   }
 }
 

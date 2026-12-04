@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useStickToBottom } from "@/components/thread/Dock";
 import { IconArrowDown, IconPlus, IconX } from "@/components/ui/icons";
 import { UltraOrb } from "@/components/orbs/Orbs";
+import { PactPair } from "@/components/orbs/Pact";
 import { ultraState } from "@/components/orbs/mood";
 import { PAL_NAMES } from "@/lib/computer/pals";
 import { Rail, ResizeHandle, useResizable } from "@/components/shell/Resizable";
@@ -13,7 +14,7 @@ import { RunView } from "./RunView";
 
 const HINTS = ["Why is this promise waiting?", "Build a tiny site in the terminal and open it in the browser", "Research how L402 payments work"];
 
-/** UltraPal docked beside any other page (a promise, the form). It shares one conversation with the home screen. */
+/** Kira docked beside any other page (a promise, the form). It shares one conversation with the home screen. */
 export function AgentPanel() {
   const { open, toggle, runs, busy, newChat, send } = useAgent();
   const rs = useResizable("dock", "right");
@@ -34,7 +35,7 @@ export function AgentPanel() {
 
   const head = (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-4">
-      <UltraOrb size={32} state={ultra} />
+      <PactPair size={32} />
       <h2 className="text-[15px] font-medium text-fg">{PAL_NAMES.main}</h2>
       <span className="text-[12px] text-fg-dim">{busy ? "working…" : "ready"}</span>
       <button type="button" onClick={newChat} aria-label="New chat" title="New chat" className="ml-auto grid size-8 place-items-center rounded-lg text-fg-muted hover:bg-surface-2 hover:text-fg"><IconPlus className="size-4" /></button>
@@ -74,7 +75,7 @@ export function AgentPanel() {
   return (
     <>
     {present && <ResizeHandle r={rs} label="chat" side="right" />}
-    {present && <Rail title="UltraPal" side="right" open={open && rs.collapsed} ready={rs.ready} onOpen={() => rs.setCollapsed(false)} />}
+    {present && <Rail title="Kira" side="right" open={open && rs.collapsed} ready={rs.ready} onOpen={() => rs.setCollapsed(false)} />}
     <aside data-agent-panel data-testid="agent-panel" data-open={open} {...rs.attrs} className="slide-w fade-sm fixed inset-0 z-50 bg-sidebar lg:static lg:z-auto">
       <div className="slide-in flex h-full flex-col">{present && <>{head}{thread()}</>}</div>
     </aside>

@@ -26,7 +26,7 @@ const search = (okSearch: boolean) => [
 beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(NOW); });
 afterEach(() => vi.useRealTimers());
 
-describe("RivalPal", () => {
+describe("Ryuk", () => {
   it("researches, spawns cited rivals, attacks the real judge and emits a ladder the reducer keeps", async () => {
     const m = scripted(['{"queries":["logo designer scam stories"]}', rivals]);
     const ctxSession = mkSession();

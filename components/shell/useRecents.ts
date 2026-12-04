@@ -6,10 +6,11 @@ import type { Item } from "./recents";
 // The key the promises-only sidebar used: its saved sort, group and pins carry over (parsePrefs reads the old form).
 const KEY = "sp-recents";
 
-/** The promises list, reloaded when the app says a promise changed. `path` re-fetches on navigation. */
-export function useRecents(path: string, limit = 60): Item[] | null {
+/** The promises list, reloaded when the app says a promise changed. `path` re-fetches on navigation. With `enabled` false it asks for nothing. */
+export function useRecents(path: string, limit = 60, enabled = true): Item[] | null {
   const [items, setItems] = useState<Item[] | null>(null);
   useEffect(() => {
+    if (!enabled) return;
     let live = true;
     const load = () =>
       fetch(`/api/promises/recent?limit=${limit}`)
@@ -19,7 +20,7 @@ export function useRecents(path: string, limit = 60): Item[] | null {
     load();
     window.addEventListener("promises:changed", load);
     return () => { live = false; window.removeEventListener("promises:changed", load); };
-  }, [path, limit]);
+  }, [path, limit, enabled]);
   return items;
 }
 

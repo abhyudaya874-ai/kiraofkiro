@@ -24,7 +24,7 @@ export const glanceEvery = (mood: Mood): [number, number] => (mood === "thinking
 
 export type UltraState = "idle" | "thinking" | "working" | "talking" | "error";
 /**
- * Pure. What UltraPal is doing right now, from the latest run: talking once the answer is streaming, working while a subagent or a contender runs,
+ * Pure. What Kira is doing right now, from the latest run: talking once the answer is streaming, working while a subagent or a contender runs,
  * thinking while it plans, error after a failed run, otherwise idle.
  */
 export function ultraState(run: Run | undefined, busy: boolean): UltraState {

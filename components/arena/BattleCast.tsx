@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, type CSSProperties } from "react";
 import { BattleOrb } from "@/components/orbs/Orbs";
-import { lookFor } from "@/components/orbs/palette";
+import { characterOf, orbSrc, tintOf } from "@/components/orbs/characters";
 import { battlePreview, battleTape } from "@/lib/arena/preview";
 import type { Pose } from "@/lib/arena/replay";
 import { CastCaption, Fit } from "./CastParts";
@@ -24,11 +24,10 @@ function Hp({ hp, width, top }: { hp: number; width: number; top: number }) {
 
 const LINE_TONE: Record<LineState, string> = { idle: "stroke-dock-line", live: "stroke-accent", won: "stroke-fg-muted", lost: "stroke-line" };
 
-/** A team's colours as a small flat disc: the same gradient as its orb, with no script running in it. */
+/** A team's shinigami as a small token on the bracket: its picture only, no eyes (too small to read, and it costs no frames). */
 function Token({ orb, r, className = "" }: { orb: string; r: number; className?: string }) {
-  const look = lookFor(orb, "battle");
-  const c = look.kind === "gradient" ? look.colors : (["#7C6AF7", "#7DD3C7", "#E8B4D4"] as const);
-  return <span className={`block rounded-full ${className}`} style={{ width: r * 2, height: r * 2, background: `linear-gradient(135deg, ${c[0]}, ${c[1]} 55%, ${c[2]})` }} />;
+  const who = characterOf(orb, "battle", "standard");
+  return <span className={`block rounded-full bg-contain bg-center bg-no-repeat ${className}`} style={{ width: r * 2, height: r * 2, backgroundImage: `url(${orbSrc(who)})`, filter: tintOf(who, orb) ? `hue-rotate(${tintOf(who, orb)}deg) saturate(1.25)` : undefined }} />;
 }
 
 /**

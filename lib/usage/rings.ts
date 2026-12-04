@@ -5,14 +5,14 @@ import { collectiveFor, type AgentLoad } from "./context";
 import { MAIN_BASELINE_TOKENS, SMALLEST_WINDOW, estimateTokens } from "./tokens";
 
 /**
- * One ring beside the send button: how much context a whole team is using. Pure. A chat's ring adds up UltraPal and every Pal it sent out (BrowserPal,
- * TerminalPal, ResearchPal ...); a Battle has one ring per team and a Loop one per round, each adding up that team's own agents. Every number is what the
+ * One ring beside the send button: how much context a whole team is using. Pure. A chat's ring adds up Kira and every shinigami it sent out (Mello,
+ * Mikami, Watari ...); a Battle has one ring per team and a Loop one per round, each adding up that team's own agents. Every number is what the
  * model calls really reported (or, where the provider sent no count, an estimate from the text that went in and came out) and the ring says which, and it
- * moves while a call streams. Before any agent has made a call it shows what UltraPal's instructions alone take, marked as an estimate.
+ * moves while a call streams. Before any agent has made a call it shows what Kira's instructions alone take, marked as an estimate.
  */
 export interface Ring {
   key: string;
-  /** Who: UltraPal, "Team 2 · Skeptic", "Round 3 · Half the budget". */
+  /** Who: Kira, "Team 2 · Skeptic", "Round 3 · Half the budget". */
   label: string;
   /** The provider's id of the model that made the latest call, null before any call. */
   model: string | null;
@@ -32,7 +32,7 @@ export interface Ring {
   tokens: number;
   /** A real call has been made. */
   started: boolean;
-  /** Each agent's share, UltraPal first: what the ring adds up. */
+  /** Each agent's share, Kira first: what the ring adds up. */
   agents: AgentLoad[];
   /** The fullest single agent, in percent of its own window. The ring turns amber and red on this, not on the sum. */
   worst: number;
@@ -44,7 +44,7 @@ export interface Ring {
 
 const notStarted = (key: string, label: string, draft: number): Ring => ({ key, label, model: null, provider: null, used: MAIN_BASELINE_TOKENS + draft, window: SMALLEST_WINDOW, prompt: MAIN_BASELINE_TOKENS, completion: 0, draft, exact: false, calls: 0, tokens: 0, started: false, live: false, agents: [], worst: 0, working: 0 });
 
-/** Pure. A ring from every agent of a run, or the not-started ring when none has called a model yet. `nameOf` renames agents where "UltraPal" would be wrong. */
+/** Pure. A ring from every agent of a run, or the not-started ring when none has called a model yet. `nameOf` renames agents where "Kira" would be wrong. */
 function fromRun(key: string, label: string, run: Run | undefined, draft: number, nameOf?: (id: string) => string): Ring {
   const c = collectiveFor(run, nameOf);
   if (!run || !c) return { ...notStarted(key, label, draft), tokens: run?.usage?.tokens ?? 0 };
@@ -70,7 +70,7 @@ function arenaRings(run: Run): Ring[] {
 }
 
 /**
- * Pure. The rings for the input box. A chat has one (UltraPal's latest call). A Battle has one per team and a Loop one per round: while a contest runs, or
+ * Pure. The rings for the input box. A chat has one (Kira's latest call). A Battle has one per team and a Loop one per round: while a contest runs, or
  * while its results are on screen with nothing new typed and the same count chosen, each shows what that team really used; otherwise `mode.n`
  * placeholders show what each would start with.
  */
@@ -78,7 +78,7 @@ export function ringsFor(o: { mode: ArenaMode; runs: readonly Run[]; draft: stri
   const draft = estimateTokens(o.draft);
   if (o.mode.kind === "chat") {
     const run = [...o.runs].reverse().find((r) => !r.arena && r.usage && Object.keys(r.usage.byAgent).length > 0);
-    return [fromRun("chat", "UltraPal", run, draft)];
+    return [fromRun("chat", "Kira", run, draft)];
   }
   const last = o.runs.at(-1);
   const same = !!last?.arena && last.arena.mode === o.mode.kind;

@@ -8,7 +8,7 @@ const CLEAN = { attacksRun: 12, values: { attacks_missed: 0, human_steps_at_capt
 
 describe("scoreSuperPals", () => {
   it("eight seeded examiners, every bar analyst-set or measured, every counter a PayPal capability", () => {
-    expect(SUPER_PALS.map((p) => p.name)).toEqual(["StripePal", "ShopifyPal", "ApplePal", "AdyenPal", "WisePal", "KlarnaPal", "X402Pal", "SquarePal"]);
+    expect(SUPER_PALS.map((p) => p.name)).toEqual(["Rem of Stripe", "Rem of Shopify", "Rem of Apple", "Rem of Adyen", "Rem of Wise", "Rem of Klarna", "Rem of x402", "Rem of Square"]);
     for (const p of SUPER_PALS) expect(p.counter.docUrl).toContain("developer.paypal.com");
   });
   it("without keys, every keyed row is NOT_MEASURABLE naming its env key - never a pass", () => {
@@ -16,7 +16,7 @@ describe("scoreSuperPals", () => {
     expect(rows.every((r) => r.status === "NOT_MEASURABLE")).toBe(true);
     expect(rows[0].note).toBe("STRIPE_SANDBOX_KEY not provided yet");
   });
-  it("X402Pal needs no key: it is measured from the run log, and a human at capture misses its bar", () => {
+  it("Rem of x402 needs no key: it is measured from the run log, and a human at capture misses its bar", () => {
     const [x] = scoreSuperPals({ values: { human_steps_at_capture: 0 } }, [SUPER_PALS[6]]);
     expect(x.pal.id).toBe("x402");
     expect(x.status).toBe("BAR_MET");
@@ -30,7 +30,7 @@ describe("scoreSuperPals", () => {
     expect(w.status).toBe("BAR_MET");
     expect(scoreSuperPals({ keysPresent: { WISE_SANDBOX_KEY: true }, values: { fx_quote_present: 0 } }, [SUPER_PALS[4]])[0].status).toBe("BAR_MISSED");
   });
-  it("SuperPal rows never gate the seal: a missed delta leaves the exam verdict alone", () => {
+  it("Rem rows never gate the seal: a missed delta leaves the exam verdict alone", () => {
     const examRows = scoreLadder(CLEAN, ARCHETYPES);
     expect(decideSeal(examRows).seal).toBe("SEALED");
     const missed = scoreSuperPals({ values: { human_steps_at_capture: 9 } }).filter((r) => r.status === "BAR_MISSED");

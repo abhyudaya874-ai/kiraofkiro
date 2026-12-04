@@ -8,7 +8,7 @@ import { allow } from "@/lib/research/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 120;
+export const maxDuration = 300; // the same in every route handler, so Vercel bundles them into one function that shares memory (docs/DECISIONS.md O83); Hobby's limit
 
 const same = (a: string, b: string): boolean => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -27,7 +27,7 @@ export async function GET(): Promise<Response> {
 
 /**
  * Runs whatever is due. Meant for a timer (the Render sweep). With PROCTOR_TOKEN set, the caller must send it in `x-proctor-token`.
- * Zero model calls: it makes the same sandbox calls SituationPal makes, against Stripe's and Square's test environments and a read of PayPal's.
+ * Zero model calls: it makes the same sandbox calls Matsuda makes, against Stripe's and Square's test environments and a read of PayPal's.
  */
 export async function POST(req: Request): Promise<Response> {
   const token = getEnv().PROCTOR_TOKEN;

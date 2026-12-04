@@ -58,9 +58,9 @@ describe("summarizeRun", () => {
   const base = { id: "r1", atMs: 5, ms: 9 };
   it("a finished run keeps its answer, roles, sources and files (session files win over previews)", () => {
     const run = fold(
-      { kind: "agent", id: "research-1", role: "research", title: "ResearchPal", state: "ok" },
-      { kind: "agent", id: "terminal-1", role: "terminal", title: "TerminalPal", state: "ok" },
-      { kind: "agent", id: "research-1", role: "research", title: "ResearchPal", state: "ok" },
+      { kind: "agent", id: "research-1", role: "research", title: "Watari", state: "ok" },
+      { kind: "agent", id: "terminal-1", role: "terminal", title: "Mikami", state: "ok" },
+      { kind: "agent", id: "research-1", role: "research", title: "Watari", state: "ok" },
       file("/workspace/artifacts/a.csv", { preview: "cut preview" }),
       file("/workspace/out.txt", { preview: "terminal text" }),
       file("/workspace/skipped.txt", { mode: "read" }),
@@ -131,7 +131,7 @@ describe("runAutomation", () => {
     expect(closed).toEqual(["auto-session"]);
     expect(model.prompts[0]).toContain("Unattended automation");
   });
-  it("PromisePal is refused: no money moves without a person", async () => {
+  it("Soichiro is refused: no money moves without a person", async () => {
     let created = 0;
     const model = scripted(['{"action":"delegate","agent":"promise","task":"pay $5"}', '{"action":"answer","text":"I could not pay."}']);
     const s = await runAutomation(auto(), rd(model, { promise: { create: (async () => (created++, { ok: true })) as never } }), undefined);
@@ -192,7 +192,7 @@ describe("runAutomation by kind", () => {
     return { rd, sessions, closed };
   };
   const research = { research: async function* () {
-    yield { kind: "answer" as const, delta: "ResearchPal found three sources [1]." };
+    yield { kind: "answer" as const, delta: "Watari found three sources [1]." };
     yield { kind: "done" as const, used: [1], provider: "groq" as const, model: "m", ms: 5 };
   } };
   const SORRY = { url: "https://www.google.com/sorry/index?continue=x", title: "https://www.google.com/search?q=x", text: "Our systems have detected unusual traffic from your computer network. This page checks to see if it's really you sending the requests, and not a robot.", elements: [] };
@@ -208,7 +208,7 @@ describe("runAutomation by kind", () => {
       const body = `data: ${JSON.stringify({ choices: [{ delta: { content: reply } }] })}\n\ndata: [DONE]\n\n`;
       return { ok: true as const, data: { provider, model, body: stream(body) } };
     }) as never;
-    return { open, prompts, planner: () => prompts.filter((p) => p.sys.startsWith("You are UltraPal")), browser: () => prompts.filter((p) => p.sys.startsWith("You drive a real web browser")) };
+    return { open, prompts, planner: () => prompts.filter((p) => p.sys.startsWith("You are Kira")), browser: () => prompts.filter((p) => p.sys.startsWith("You drive a real web browser")) };
   };
 
   it("a research brief starts with the research agent, never plans a browser or terminal, and says how to do the job", async () => {
@@ -218,7 +218,7 @@ describe("runAutomation by kind", () => {
     expect(s).toMatchObject({ status: "ok", answer: "Three vendors changed fees [1].", agents: ["research"] });
     expect(model.calls()).toBe(1); // the research agent went first; the planner only wrote the report
     expect(model.prompts[0]).toContain("This is a research brief");
-    expect(model.prompts[0]).toContain("ResearchPal found three sources");
+    expect(model.prompts[0]).toContain("Watari found three sources");
   });
   it("a research brief cannot use the browser even if the planner asks", async () => {
     const model = scripted(['{"action":"delegate","agent":"browser","task":"open a page"}', '{"action":"answer","text":"no browser"}']);

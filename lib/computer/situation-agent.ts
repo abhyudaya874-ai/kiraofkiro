@@ -33,8 +33,8 @@ const PAL: Caps = { spawn: SPAWNS.pal, tools: ["tavily", "exa", "fetch"], maxCal
 const req = (kind: "pal" | "research" | "observe", task: string, why: string, input: Record<string, unknown>): SpawnRequest => ({ kind, mode: "script", task, why, input, ask: { calls: 0, ms: SEARCH_MS }, expects: kind === "observe" ? "observations" : "sources" });
 
 /**
- * SituationPal, run the Case Desk way:
- *   intake (the idea -> needs from a closed list)  ->  evidence (rails found by a scout, each cited; Pals research them in rounds, losers
+ * Matsuda, run the Case Desk way:
+ *   intake (the idea -> needs from a closed list)  ->  evidence (rails found by a scout, each cited; shinigami research them in rounds, losers
  *   eliminated, until one rail's cited fit beats every other's best case)  ->  rubric (pure: APPROVE / HOLD / FLAG)  ->  blind check (a
  *   DIFFERENT model family sees only the typed grid)  ->  hashed receipt that a person confirms.
  * It recommends; it never moves money, never rejects, and holds no PayPal write tool.
@@ -90,7 +90,7 @@ export async function* runSituationAgent(ctx: SubCtx, idea: string): AsyncGenera
   const discovered: { id: string; name: string; url: string; quote: string }[] = [];
   if (searchers.length > 0) {
     const scoutId = "superpal-scout";
-    if (yield* spawnPal(scoutId, "ScoutPal", "scout", `Find payment providers beyond ${RAILS.map((r) => r.name).join(", ")} that suit: ${idea.slice(0, 160)}`, "the best rail may not be one of the nine we know; the web names the others")) {
+    if (yield* spawnPal(scoutId, "Rem the Scout", "scout", `Find payment providers beyond ${RAILS.map((r) => r.name).join(", ")} that suit: ${idea.slice(0, 160)}`, "the best rail may not be one of the nine we know; the web names the others")) {
       const ts = now();
       const planned = parseScoutQueries((yield* askMain("Planning where to look for other providers", scoutPlanMessages(idea), (t) => parseScoutQueries(t).length > 0)) ?? "");
       const queries = (planned.length ? planned : scoutQueries(idea)).slice(0, 3);
@@ -101,7 +101,7 @@ export async function* runSituationAgent(ctx: SubCtx, idea: string): AsyncGenera
         const d = admitSpawn({ nodes }, scoutId, r, now());
         if (!d.ok || d.reuse) return;
         add({ id, parent: scoutId, kind: "research", key: jobKey(r), depth: 2, caps: { spawn: [], tools: ["tavily", "exa"], maxCalls: 0, maxMs: WINDOW_MS } });
-        yield { kind: "agent", id, role: "research", title: "ResearchPal", state: "running", parent: scoutId };
+        yield { kind: "agent", id, role: "research", title: "Watari", state: "running", parent: scoutId };
         const s = searchers[n % searchers.length];
         const tq = now();
         yield { kind: "step", agent: id, id: "search", label: `Searching ${s.label}: ${q.slice(0, 70)}`, state: "running" };
@@ -116,7 +116,7 @@ export async function* runSituationAgent(ctx: SubCtx, idea: string): AsyncGenera
         } catch (e) {
           yield { kind: "step", agent: id, id: "search", label: `Searched ${s.label}`, state: "error", detail: e instanceof Error ? e.message : "failed", ms: now() - tq };
         }
-        yield { kind: "agent", id, role: "research", title: "ResearchPal", state: "ok", ms: now() - tq, parent: scoutId };
+        yield { kind: "agent", id, role: "research", title: "Watari", state: "ok", ms: now() - tq, parent: scoutId };
       };
       yield* mergeStreams(queries.map(scoutTask), PARALLEL);
       const pages = pagesFrom(found, now());
@@ -127,15 +127,15 @@ export async function* runSituationAgent(ctx: SubCtx, idea: string): AsyncGenera
         for (const d of v.kept) { defs = [...defs, d]; discovered.push({ id: d.id, name: d.name, url: d.found!.url, quote: d.found!.quote }); }
         names = v.kept.map((d) => d.name).join(", ");
       }
-      yield { kind: "agent", id: scoutId, role: "superpal", title: "ScoutPal", state: "ok", ms: now() - ts, parent: agent };
+      yield { kind: "agent", id: scoutId, role: "superpal", title: "Rem the Scout", state: "ok", ms: now() - ts, parent: agent };
       yield { kind: "message", id: `from-${scoutId}`, from: scoutId, to: agent, text: names ? `Found ${discovered.length} more: ${discovered.map((d) => `${d.name} (${d.url})`).join("; ")}` : "No page named a provider beyond the nine we already compare." };
     }
   }
 
-  // 3. one Pal per rail, each admitted by the spawn policy
+  // 3. one shinigami per rail, each admitted by the spawn policy
   for (const d of defs) {
     const id = `superpal-${d.id}`;
-    if (yield* spawnPal(id, `${d.name} Pal`, d.id, `Find what ${d.name} publishes about: ${needs.map((n) => n.need.replace(/_/g, " ")).join(", ")}.`, "every rail in the comparison gets its own Pal so its evidence stays separate")) palIds.set(d.id, id);
+    if (yield* spawnPal(id, `Rem of ${d.name}`, d.id, `Find what ${d.name} publishes about: ${needs.map((n) => n.need.replace(/_/g, " ")).join(", ")}.`, "every rail in the comparison gets its own shinigami so its evidence stays separate")) palIds.set(d.id, id);
   }
   const live = defs.filter((d) => palIds.has(d.id));
 
@@ -153,7 +153,7 @@ export async function* runSituationAgent(ctx: SubCtx, idea: string): AsyncGenera
     yield { kind: "spawn", parent: pal, child: id, why: r.why, decision: "admitted" };
     add({ id, parent: pal, kind: "observe", key: jobKey(r), depth: 2, caps: { spawn: [], tools: [], maxCalls: 0, maxMs: WINDOW_MS } });
     const ts = now();
-    yield { kind: "agent", id, role: "sandbox", title: "SandboxPal", state: "running", parent: pal };
+    yield { kind: "agent", id, role: "sandbox", title: "Gelus", state: "running", parent: pal };
     yield { kind: "step", agent: id, id: "probe", label: `Running ${label} sandbox checks`, state: "running" };
     const res = rail === "stripe" ? await deps.probes.stripe(runId, signal) : rail === "square" ? await deps.probes.square(runId, signal) : await deps.probes.paypal(session.lastPromiseRun ?? null, signal);
     if (res.ok) {
@@ -162,7 +162,7 @@ export async function* runSituationAgent(ctx: SubCtx, idea: string): AsyncGenera
     } else {
       yield { kind: "step", agent: id, id: "probe", label: `Ran ${label} sandbox checks`, state: "error", detail: res.reason, ms: now() - ts };
     }
-    yield { kind: "agent", id, role: "sandbox", title: "SandboxPal", state: res.ok ? "ok" : "error", ms: now() - ts, parent: pal };
+    yield { kind: "agent", id, role: "sandbox", title: "Gelus", state: res.ok ? "ok" : "error", ms: now() - ts, parent: pal };
   };
 
   // 5. research in rounds until the best is met: contenders only, losers eliminated
@@ -210,7 +210,7 @@ export async function* runSituationAgent(ctx: SubCtx, idea: string): AsyncGenera
       add({ id, parent: pal, kind: "research", key: jobKey(r), depth: 2, caps: { spawn: [], tools: ["tavily", "exa"], maxCalls: 0, maxMs: WINDOW_MS } });
       const s = searchers[n % searchers.length];
       const ts = now();
-      yield { kind: "agent", id, role: "research", title: "ResearchPal", state: "running", parent: pal };
+      yield { kind: "agent", id, role: "research", title: "Watari", state: "running", parent: pal };
       yield { kind: "step", agent: id, id: "search", label: `Searching ${s.label}: ${job.q.slice(0, 70)}`, state: "running" };
       searches++;
       try {
@@ -227,7 +227,7 @@ export async function* runSituationAgent(ctx: SubCtx, idea: string): AsyncGenera
       } catch (e) {
         yield { kind: "step", agent: id, id: "search", label: `Searched ${s.label}`, state: "error", detail: e instanceof Error ? e.message : "failed", ms: now() - ts };
       }
-      yield { kind: "agent", id, role: "research", title: "ResearchPal", state: "ok", ms: now() - ts, parent: pal };
+      yield { kind: "agent", id, role: "research", title: "Watari", state: "ok", ms: now() - ts, parent: pal };
     };
 
     yield* mergeStreams([...(round === 1 ? PROBED.map(probeTask) : []), ...jobsLeft.map((j, n) => searchTask(j, n + round))], PARALLEL);
@@ -324,7 +324,7 @@ export async function* runSituationAgent(ctx: SubCtx, idea: string): AsyncGenera
     const id = palIds.get(d.id)!;
     const sc = card.rails.find((r) => r.rail === d.id)!;
     const mine = probes.filter((p) => p.rail === d.id);
-    yield { kind: "agent", id, role: "superpal", title: `${d.name} Pal`, state: "ok", parent: agent, ms: now() - t0 };
+    yield { kind: "agent", id, role: "superpal", title: `Rem of ${d.name}`, state: "ok", parent: agent, ms: now() - t0 };
     if (!eliminated.has(d.id)) yield { kind: "message", id: `from-${id}`, from: id, to: agent, text: `fit ${Math.round(sc.fit * 100)}%–${Math.round(sc.upper * 100)}%, ${sc.parts.filter((p) => p.support !== "unknown").length}/${sc.parts.length} needs cited${mine.length ? `; sandbox ${mine.filter((p) => p.outcome === "pass").length}/${mine.length} checks pass` : ""}.` };
   }
   yield* writeArtifact(ctx, "situation-probes.csv", csvOf(["rail", "check", "outcome", "detail"], probes.map((p) => [p.rail, p.check, p.outcome, p.detail])));

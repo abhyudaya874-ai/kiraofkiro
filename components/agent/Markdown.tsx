@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { segmentCitations } from "@/lib/research/citations";
 import type { Source } from "@/lib/research/sources";
 import { Cite } from "./Cite";
-import { numericColumn, parseInline, parseMarkdown, type Align, type MdBlock } from "./markdown";
+import { numericColumn, parseInline, parseMarkdown, previewHref, type Align, type MdBlock } from "./markdown";
 
 interface Cites {
   sources: Source[];
@@ -29,7 +29,7 @@ function Inline({ text, cites }: { text: string; cites?: Cites }) {
         : p.k === "i" ? <em key={i}><Words text={p.text} cites={cites} /></em>
         : p.k === "s" ? <del key={i} className="text-fg-dim"><Words text={p.text} cites={cites} /></del>
         : p.k === "code" ? <code key={i} className="rounded bg-surface-2 px-1 font-mono text-[0.85em]">{p.text}</code>
-        : p.k === "a" ? <a key={i} href={p.href} target="_blank" rel="noopener noreferrer" className="text-accent underline-offset-2 hover:underline">{p.text}</a>
+        : p.k === "a" ? <a key={i} href={previewHref(p.href, typeof window === "undefined" ? "" : window.location.origin)} target="_blank" rel="noopener noreferrer" className="text-accent underline-offset-2 hover:underline">{p.text}</a>
         : <Words key={i} text={p.text} cites={cites} />,
       )}
     </>

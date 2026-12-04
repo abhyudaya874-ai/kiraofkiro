@@ -8,7 +8,7 @@ export const WORKER_COLOR: Record<string, string> = {
   terminal: "#519b53",
   sandbox: "#8a8f98",
 };
-/** Fixed gradients for the Pals that lead others. */
+/** Fixed gradients for the shinigami that lead others. */
 export const PAL_GRADIENT: Record<string, [string, string, string]> = {
   promise: ["#c9a14a", "#f0d28a", "#e8a07a"],
   rival: ["#d2646e", "#f0a0a8", "#8f7fe0"],
@@ -59,6 +59,8 @@ export const roleOf = (id: string): string => (id.startsWith("superpal-") ? "sup
 
 export function tierOf(role: string): Tier {
   if (role === "main") return "ultra";
+  // a shinigami the planner created: a gradient from its own id, so GLBShinigami and HandTrackShinigami never look alike
+  if (role === "custom") return "pal";
   if (role === "battle") return "battle";
   if (role === "superpal" || role in PAL_GRADIENT) return "pal";
   return "worker";
@@ -68,7 +70,7 @@ export type OrbLook =
   | { kind: "plain"; color: string; eye: string }
   | { kind: "gradient"; colors: [string, string, string]; eye: string };
 
-/** Pure. The look for an agent: plain for the workers, a gradient for the Pals and SuperPals, a gradient from the persona for a battle contender. */
+/** Pure. The look for an agent: plain for the workers, a gradient for the shinigami and Rems, a gradient from the persona for a battle contender. */
 export function lookFor(id: string, role: string = roleOf(id)): OrbLook {
   const tier = tierOf(role);
   if (tier === "worker") {

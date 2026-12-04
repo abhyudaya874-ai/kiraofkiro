@@ -40,7 +40,7 @@ export function ExamPanel({ card }: { card: ExamCard }) {
       {card.seal.liveConditions.length > 0 && <p className="text-[12.5px] text-warn">Held live at runtime: {card.seal.liveConditions.join(", ")}</p>}
       {card.measuredFrom.length > 0 && <p className="text-[12.5px] text-fg-dim" data-testid="exam-measured">Measured from the real promise run: {card.measuredFrom.join(", ")}</p>}
 
-      <Disclosure label={`SuperPals: the rival delta (${card.superpals.filter((s) => s.status === "BAR_MET").length}/${card.superpals.length} met)`} testId="superpals">
+      <Disclosure label={`Rems: the rival delta (${card.superpals.filter((s) => s.status === "BAR_MET").length}/${card.superpals.length} met)`} testId="superpals">
         <ul className="space-y-1.5 pb-2 pl-1 text-[12.5px]" data-testid="superpal-rows">
           {card.superpals.map((s) => (
             <li key={s.pal.id} className="flex items-baseline gap-2">

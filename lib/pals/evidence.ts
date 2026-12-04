@@ -10,7 +10,7 @@ export interface Evidence {
 /**
  * Pure. One cited line about `company` from the pages a search returned. The quote is a verbatim slice of the page text (so it
  * is a substring by construction), 8..200 characters, and the time and operator are the fetcher's. null when no page mentions
- * the company: a SuperPal with no evidence says so; it never invents a source.
+ * the company: a Rem with no evidence says so; it never invents a source.
  */
 export function pickEvidence(company: string, pages: readonly FetchedPage[]): Evidence | null {
   const needle = company.toLowerCase();

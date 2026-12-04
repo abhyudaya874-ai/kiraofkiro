@@ -98,8 +98,8 @@ function Card({ r, more, setMore }: { r: Ring; more: boolean; setMore: (v: boole
 }
 
 /**
- * Context used, beside the send button, the way Kiro shows it: one ring for the whole team. A chat's ring adds up UltraPal and every Pal it sent out
- * (BrowserPal, TerminalPal, ResearchPal ...); a Battle has one per team and a Loop one per round, each adding up that team's agents. It moves while any of them
+ * Context used, beside the send button, the way Kiro shows it: one ring for the whole team. A chat's ring adds up Kira and every shinigami it sent out
+ * (Mello, Mikami, Watari ...); a Battle has one per team and a Loop one per round, each adding up that team's agents. It moves while any of them
  * streams. Hover for the figures; "Show all tool calls" opens each agent's model, calls, tokens and the work it did, with a bar of its own window.
  */
 export function ContextRings({ draft }: { draft: string }) {

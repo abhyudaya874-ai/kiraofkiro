@@ -21,3 +21,13 @@ describe("withRenderUrl: a Render deploy knows its own address", () => {
     expect(e.APP_URL).toBeUndefined();
   });
 });
+describe("withRenderUrl: a Vercel deploy knows its own address", () => {
+  it("uses the project's production domain, with https, when APP_URL is not set", () => {
+    expect(withRenderUrl({ VERCEL_PROJECT_PRODUCTION_URL: "kiraofkiro.vercel.app" }).APP_URL).toBe("https://kiraofkiro.vercel.app");
+    expect(withRenderUrl({ APP_URL: "", VERCEL_PROJECT_PRODUCTION_URL: "kiraofkiro.vercel.app" }).APP_URL).toBe("https://kiraofkiro.vercel.app");
+  });
+  it("an APP_URL that is set, or Render's own address, still wins", () => {
+    expect(withRenderUrl({ APP_URL: "https://demo.example.com", VERCEL_PROJECT_PRODUCTION_URL: "kiraofkiro.vercel.app" }).APP_URL).toBe("https://demo.example.com");
+    expect(withRenderUrl({ RENDER_EXTERNAL_URL: "https://x.onrender.com", VERCEL_PROJECT_PRODUCTION_URL: "kiraofkiro.vercel.app" }).APP_URL).toBe("https://x.onrender.com");
+  });
+});

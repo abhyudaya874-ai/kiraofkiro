@@ -4,6 +4,7 @@ import { promise } from "@/db/schema";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 300; // the same in every route handler, so Vercel bundles them into one function that shares memory (docs/DECISIONS.md O83); Hobby's limit
 
 /** Read-only. Feeds the sidebar, latest first. Money stays integer minor units; the client formats with formatMajor. */
 export async function GET(req: Request): Promise<Response> {

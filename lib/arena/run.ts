@@ -1,6 +1,7 @@
 import { usedSources } from "@/lib/research/citations";
 import { familyOf } from "@/lib/pals/family";
 import { writeArtifact } from "@/lib/computer/artifacts";
+import { blueprintBrief, type Blueprint } from "@/lib/computer/blueprint";
 import type { Deps } from "@/lib/computer/ctx";
 import type { CEvent } from "@/lib/computer/events";
 import { runMain } from "@/lib/computer/main-agent";
@@ -10,6 +11,7 @@ import { modelDepsFor, roundsFor, type ModelChoice } from "@/lib/computer/models
 import { PAL_NAMES } from "@/lib/computer/pals";
 import { applyCEvent, newRun, subagents, type Run } from "@/lib/computer/run";
 import { pushHistory, type Session } from "@/lib/computer/session";
+import { teamApps } from "@/lib/computer/project-run";
 import { mergeStreams } from "@/lib/swarm/tree/merge";
 import type { Entry } from "./explain";
 import { LOOP_GOOD_ENOUGH, briefMessages, contenderPrompt, fallbackOutcome, loopStop, nextLens, outcomeMessages, parseBrief, parseOutcome, parseProvenance, parseScenario, scenarioMessages, synthMessages, type Brief } from "./frame";
@@ -26,7 +28,7 @@ export const CONTENDER_MS = 170_000;
 /** After this long a contender is told to write its report now, so it is not cut off at CONTENDER_MS with nothing to show. */
 export const CONTENDER_SOFT_MS = 100_000;
 /**
- * After this long the Pal still at work for a contender is stopped and no new work is handed out, so the report has the last 50 s. Seen live
+ * After this long the shinigami still at work for a contender is stopped and no new work is handed out, so the report has the last 50 s. Seen live
  * 2026-11-12: a team that delegated just before CONTENDER_SOFT_MS got its research back at 152 s, and the planner's answer was cut off at 170 s.
  */
 export const CONTENDER_WORK_MS = 120_000;
@@ -34,6 +36,14 @@ export const CONTENDER_WORK_MS = 120_000;
 export const WRITE_UP_MS = 30_000;
 export const START_NO_NEW_AFTER_MS = 400_000;
 export const CONTENDER_ROUNDS_CAP = 5;
+
+/**
+ * A contest that builds an app (an approved blueprint) gives each team the time a build takes: a cloud computer starts (14 to 29 s), the
+ * project is set up, and the screens are written two at a time (20 to 60 s each on the free models), then the report. The question
+ * contests keep their shorter limits.
+ */
+export const BUILD_LIMITS = { total: 330_000, soft: 270_000, work: 290_000, noNewAfter: 600_000 } as const;
+export const limitsFor = (builds: boolean) => (builds ? BUILD_LIMITS : { total: CONTENDER_MS, soft: CONTENDER_SOFT_MS, work: CONTENDER_WORK_MS, noNewAfter: START_NO_NEW_AFTER_MS });
 
 export interface ArenaDeps {
   /** A fresh conversation for one contender (its own browser and terminal when it needs them). */
@@ -44,6 +54,8 @@ export interface ArenaDeps {
 }
 export interface ArenaInput {
   prompt: string;
+  /** A contest that builds an app: the blueprint the person approved. Every team builds it. */
+  blueprint?: Blueprint;
   /** battle or loop, with the slots already decided (by Autopilot, by a model the person approved, or by the person). */
   plan: Plan;
   planMode: PlanMode;
@@ -75,13 +87,13 @@ export function pinsFor(roster: readonly { provider: string; model: string }[], 
 }
 
 /**
- * Pure. What a team's Pals reported, as the team's report, for a team that stopped before writing one (its time ran out, or no model would plan).
+ * Pure. What a team's shinigami reported, as the team's report, for a team that stopped before writing one (its time ran out, or no model would plan).
  * Null when nothing they returned is a finding: a team that found nothing has no report, rather than a report that only says it failed.
  */
 export function findingsReport(messages: readonly { from: string; to: string; text: string }[]): string | null {
   const found = messages.filter((m) => m.to === "main" && m.from !== "main" && isFinding(m.text)).map((m) => m.text.trim());
   if (!found.length) return null;
-  return `${found.join("\n\n").slice(0, 4000)}\n\n(The team stopped before writing its own report; these are its findings as its Pals reported them.)`;
+  return `${found.join("\n\n").slice(0, 4000)}\n\n(The team stopped before writing its own report; these are its findings as its shinigami reported them.)`;
 }
 
 /** Pure. What was counted about a finished contender run. */
@@ -106,7 +118,7 @@ const infoFor = (i: number, s: Slot, kind: Plan["kind"], model?: string): Conten
 };
 
 /**
- * UltraPals Battle and Loop. Several independent teams (each its own browser, terminal and research, on a different model, with a different
+ * Kira of Kiro Battle and Loop. Several independent teams (each its own browser, terminal and research, on a different model, with a different
  * method and an assigned prediction) answer the same question. A blind judge scores them on counted facts plus five dimensions, the best is
  * chosen, and a final outcome is written from the winner plus the best verified points of the others. In a Loop the teams run one after
  * another, each on a different scenario, until the best answer is good enough or stops improving. Nothing here pays for anything or schedules anything.
@@ -133,6 +145,7 @@ export async function* runArena(session: Session, input: ArenaInput, deps: Deps,
   const outcomes = new Map<string, Outcome | null>();
   const factsBy = new Map<string, Facts>();
   const sourcesBy = new Map<string, Entry["sources"]>();
+  const buildsBy = new Map<string, NonNullable<Session["lastBuild"]>>();
   const infos: ContenderInfo[] = [];
   const names: Record<string, string> = {};
   /** Words a report must not be able to use to tell the judge who wrote it. */
@@ -144,9 +157,10 @@ export async function* runArena(session: Session, input: ArenaInput, deps: Deps,
     sess.busy = true;
     const began = a.now();
     let run = newRun(info.id, plan.question);
-    const timeout = AbortSignal.timeout(CONTENDER_MS);
+    const limits = limitsFor(!!input.blueprint);
+    const timeout = AbortSignal.timeout(limits.total);
     const sig = signal ? AbortSignal.any([signal, timeout]) : timeout;
-    const stopWork = AbortSignal.timeout(CONTENDER_WORK_MS);
+    const stopWork = AbortSignal.timeout(limits.work);
     const persona = PERSONAS.find((p) => p.id === slot.persona) ?? PERSONAS[0];
     const pin = pins[i];
     const pinned = modelDepsFor(deps.model, { level: input.choice.level, pin: { provider: pin.provider as never, model: pin.model } });
@@ -154,10 +168,12 @@ export async function* runArena(session: Session, input: ArenaInput, deps: Deps,
     const fallbacks = pinned.models[0]?.model === pin.model ? orderModels(pinned.models.slice(1), i, a.now(), new Map(), Math.max(1, (deps.model.spread ?? pinned.models.length) - 1)) : null;
     const cdeps: Deps = { ...deps, model: fallbacks ? { ...pinned, models: [pinned.models[0], ...fallbacks] } : pinned };
     const stance = slot.stance ? { text: slot.stance.text } : null;
-    const prompt = contenderPrompt({ mode: kind, scenario: input.prompt, brief, persona, stance, tool: slot.tool, ...(slot.scenario ? { variation: slot.scenario } : {}), ...(best ? { best } : {}) });
+    const prompt = contenderPrompt({ mode: kind, scenario: input.prompt, brief, persona, stance, tool: slot.tool, ...(slot.scenario ? { variation: slot.scenario } : {}), ...(best ? { best } : {}), ...(input.blueprint ? { blueprint: blueprintBrief(input.blueprint) } : {}) });
     const wrap = (e: CEvent): CEvent => ({ kind: "contender", id: info.id, e });
     try {
-      for await (const e of runMain(sess, { prompt, attachments: [], path: "/", pageContext: null, maxRounds: rounds, deny: ["promise", "automate"], hurry: () => a.now() - began > CONTENDER_SOFT_MS, stopWork }, cdeps, sig)) {
+      // the blueprint itself goes along too, so the team's builders get its design spec and compare their build with its pictures
+      // a build contest's teams get the blueprint itself (their screens are written by the pipeline), and a Loop round what the best still lacks
+      for await (const e of runMain(sess, { prompt, attachments: [], path: "/", pageContext: null, maxRounds: rounds, deny: ["promise", "automate"], hurry: () => a.now() - began > limits.soft, stopWork, ...(input.blueprint ? { blueprint: input.blueprint } : {}), ...(input.blueprint && best?.weakness ? { improve: best.weakness } : {}) }, cdeps, sig)) {
         run = applyCEvent(run, e);
         yield wrap(e);
       }
@@ -167,12 +183,14 @@ export async function* runArena(session: Session, input: ArenaInput, deps: Deps,
       run = applyCEvent(run, e);
       yield wrap(e);
     }
-    // No answer, but the team's Pals found things: those findings are its report, so the judge has something to read instead of "no report".
+    // No answer, but the team's shinigami found things: those findings are its report, so the judge has something to read instead of "no report".
     if (!run.answer.trim()) {
       const found = findingsReport(run.messages);
       if (found) { const e: CEvent = { kind: "answer", delta: found }; run = applyCEvent(run, e); yield wrap(e); }
     }
     const facts = factsOf(run, sess);
+    // what the team built, so the final answer can show every team's app (the team's session closes, its files stay on the preview)
+    if (sess.lastBuild) buildsBy.set(info.id, sess.lastBuild);
     let outcome: Outcome | null = null;
     if (run.answer.trim()) {
       yield wrap({ kind: "step", agent: "main", id: "write-up", label: "Writing up the outcome", state: "running" });
@@ -298,7 +316,7 @@ export async function* runArena(session: Session, input: ArenaInput, deps: Deps,
     yield { kind: "arena_phase", phase: "running", note: adaptive ? "each round's scenario is chosen from what the best answer still lacks" : "running your scenarios in order" };
     for (let r = 0; r < planned.length; r++) {
       if (signal?.aborted) return;
-      if (a.now() - t0 > START_NO_NEW_AFTER_MS) { stopNote = "time"; break; }
+      if (a.now() - t0 > limitsFor(!!input.blueprint).noNewAfter) { stopNote = "time"; break; }
       let slot = planned[r];
       if (adaptive && r > 0) {
         // the next scenario attacks what the best answer so far still lacks
@@ -360,6 +378,11 @@ export async function* runArena(session: Session, input: ArenaInput, deps: Deps,
     if (text && streamed === "") yield { kind: "answer", delta: text };
   }
   if (!text) { text = fallbackFinalText(winner); yield { kind: "answer", delta: text }; }
+  // a contest that built an app ends with every team's app, the winner first, so the person can open and compare them
+  if (input.blueprint) {
+    const apps = teamApps([...all].sort((x, y) => (x.id === winnerId ? -1 : y.id === winnerId ? 1 : y.score.total - x.score.total)).map((e) => ({ name: e.name, winner: e.id === winnerId, build: buildsBy.get(e.id) ?? null })));
+    if (apps) { text += apps; yield { kind: "answer", delta: apps }; }
+  }
   const final: ArenaFinal = { winner: winnerId, text, provenance: parseProvenance(text, names), why: judgeWhy ?? "", judge: judgeFamily };
   yield { kind: "step", agent: "main", id: "write", label: "Wrote the combined outcome", state: "ok" };
   yield { kind: "arena_final", final };
