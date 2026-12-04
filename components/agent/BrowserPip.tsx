@@ -42,7 +42,9 @@ export function BrowserPip() {
   const open = pip.open && !!src;
 
   const apply = useCallback((r: BrowserReply) => {
-    if (!r.alive) dispatch({ t: "server", alive: false });
+    // only a browser the server confirmed gone closes the view: on Vercel another instance may not hold this conversation ("session expired"),
+    // and the view streams from Kernel directly, so it keeps playing and stays usable
+    if (!r.alive && !/session expired/i.test(r.error ?? "")) dispatch({ t: "server", alive: false });
     if (r.state) setState(r.state);
   }, []);
 
