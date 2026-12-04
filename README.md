@@ -10,7 +10,7 @@ A lead agent, specialist shinigami with their own domains and effort levels, and
   <img alt="stack" src="https://img.shields.io/badge/Next.js%2015-TypeScript%20strict-black">
 </p>
 
-<p align="center"><a href="https://ultrapals.onrender.com"><b>Open the live demo</b></a> · <a href="docs/DEMO-SCRIPT.md">3-minute tour</a> · <a href="docs/README.md">All docs</a> · built for the PayPal AI Hackathon, November 2026</p>
+<p align="center"><a href="https://kiraofkiro.vercel.app"><b>Open the live demo</b></a> · <a href="docs/DEMO-SCRIPT.md">3-minute tour</a> · <a href="docs/README.md">All docs</a> · built for the PayPal AI Hackathon, November 2026</p>
 
 <p align="center"><img src="docs/img/01-home.png" alt="Kira home: a prompt box with an effort selector and a live context ring" width="900"></p>
 
@@ -70,7 +70,7 @@ PayPal has 439 million accounts and says "transaction margin dollar growth is ou
 
 ## Try it in 60 seconds
 
-Open the [live demo](https://ultrapals.onrender.com) and paste one of these (they are also the suggestion chips on the home screen):
+Open the [live demo](https://kiraofkiro.vercel.app) and paste one of these (they are also the suggestion chips on the home screen):
 
 | Paste this | What you will see |
 |---|---|
